@@ -21,4 +21,5 @@ export {
   type BackupStatus,
   type ImportMode,
   type ImportSummary,
+  type LegacyRecord,
 } from "./lib/backup";

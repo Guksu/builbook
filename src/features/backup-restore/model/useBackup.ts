@@ -11,7 +11,6 @@ import type { WritingLog } from "@entities/writing-log";
 import type { StoryEvent } from "@entities/story-event";
 import type { Term } from "@entities/term";
 import type { Idea } from "@entities/idea";
-import type { Relation } from "@entities/relation";
 import {
   backupFileName,
   backupStatus,
@@ -25,6 +24,7 @@ import {
   type BackupStatus,
   type ImportMode,
   type ImportSummary,
+  type LegacyRecord,
 } from "../lib/backup";
 import { downloadJsonFile } from "../lib/backupFile";
 
@@ -51,7 +51,7 @@ export async function readAllData(): Promise<BackupData> {
     dbGetAll<StoryEvent>(STORES.events),
     dbGetAll<Term>(STORES.terms),
     dbGetAll<Idea>(STORES.ideas),
-    dbGetAll<Relation>(STORES.relations),
+    dbGetAll<LegacyRecord>(STORES.relations),
   ]);
   return { projects, documents, snapshots, notes, writingLogs, events, terms, ideas, relations };
 }

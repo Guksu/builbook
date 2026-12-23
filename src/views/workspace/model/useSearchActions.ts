@@ -46,7 +46,7 @@ export function useSearchActions({
 
   function openResult(docId: string, query: string) {
     setSelectedId(docId);
-    setViewMode("editor"); // 카드·관계 화면에서 눌러도 본문으로 넘어간다
+    setViewMode("editor"); // 카드 화면에서 눌러도 본문으로 넘어간다
     setFindRequest({ docId, query, nonce: Date.now() });
     // 좁은 화면에서는 패널이 본문을 덮으므로 닫아서 그 위치를 보이게 한다.
     if (window.matchMedia("(max-width: 767px)").matches) closeSearch();

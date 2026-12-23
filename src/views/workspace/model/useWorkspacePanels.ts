@@ -86,7 +86,7 @@ export function useWorkspacePanels(projectId: string): WorkspacePanels {
     }
     return out;
   }, [setOpenPanels]);
-  // 가운데 영역 보기 모드: 본문(에디터) · 카드(코르크보드) · 관계(인물 관계도).
+  // 가운데 영역 보기 모드: 본문(에디터) · 카드(코르크보드).
   const [viewMode, setViewMode] = useState<WorkspaceViewMode>("editor");
   const [previewOpen, setPreviewOpen] = useState(false);
   // 코르크보드 라벨 필터·카드 크기 — 작품별로 기억. 범위는 선택된 폴더가 결정한다.

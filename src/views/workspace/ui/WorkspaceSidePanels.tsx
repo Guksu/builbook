@@ -9,7 +9,6 @@ import { StatsPanel } from "@widgets/stats-panel";
 import { TimelinePanel } from "@widgets/timeline-panel";
 import { ConsistencyPanel } from "@widgets/consistency-panel";
 import { IdeaPanel } from "@widgets/idea-panel";
-import { CharacterRelationsSummary } from "@widgets/relation-map";
 import { SearchPanel } from "@features/search-document";
 import type { DocumentNode } from "@entities/document";
 import { cn } from "@shared/ui";
@@ -114,15 +113,6 @@ export function WorkspaceSidePanels({
               deadline={project?.deadline}
               onOpenGoals={() => panels.setGoalsOpen(true)}
             />
-            {selected && selected.type === "DOC" && selected.kind === "character" && (
-              <CharacterRelationsSummary
-                projectId={projectId}
-                doc={selected}
-                documents={documents}
-                typeColors={project?.relationTypeColors}
-                onOpenRelations={() => setViewMode("relations")}
-              />
-            )}
             </div>
           )}
           {inspectorTab === "snapshots" && (

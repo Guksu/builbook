@@ -11,11 +11,22 @@ import type { WritingLog } from "@entities/writing-log";
 import type { StoryEvent } from "@entities/story-event";
 import type { Term } from "@entities/term";
 import type { Idea } from "@entities/idea";
-import type { Relation } from "@entities/relation";
 
 export const BACKUP_FORMAT = "builbook-backup";
 /** 백업 파일 스키마 버전. 구조가 바뀌면 올린다(읽기 호환은 아래 parseBackup이 판정). */
 export const BACKUP_VERSION = 1;
+
+/**
+ * 화면과 엔티티가 없어진 스토어의 레코드. 필드를 해석하지 않고 받은 그대로 옮긴다 —
+ * 예전에 만든 기록이 백업에서 빠지거나 복원 때 사라지지 않게 한다.
+ */
+export interface LegacyRecord {
+  id: string;
+  projectId: string;
+  createdAt?: string;
+  updatedAt?: string;
+  [field: string]: unknown;
+}
 
 export interface BackupData {
   projects: Project[];
@@ -27,7 +38,7 @@ export interface BackupData {
   terms: Term[];
   /** v1 파일에는 없을 수 있다 — parseBackup이 빈 배열로 채운다. */
   ideas: Idea[];
-  relations: Relation[];
+  relations: LegacyRecord[];
 }
 
 export type BackupStore = keyof BackupData;
