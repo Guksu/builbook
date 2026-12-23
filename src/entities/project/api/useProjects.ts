@@ -14,8 +14,7 @@ import {
 import { deleteSnapshotsForDocuments } from "@entities/snapshot";
 import { deleteNotesForProject } from "@entities/note";
 import { deleteWritingLogsForProject } from "@entities/writing-log";
-import { deleteIdeasForProject } from "@entities/idea";
-import type { Project, CompilePreset, AiModelChoice } from "../model/types";
+import type { Project, CompilePreset } from "../model/types";
 import type { ProjectLabel } from "../lib/labels";
 
 const KEY = "projects";
@@ -93,20 +92,6 @@ export function useProject(projectId: string) {
       await dbPut(STORES.projects, { ...p, compilePresets: presets, updatedAt: new Date().toISOString() });
       await mutate();
     },
-    // 작품 장르 키(영감 서랍 카드 덱). null이면 해제.
-    async updateGenre(genre: string | null) {
-      const p = await dbGet<Project>(STORES.projects, projectId);
-      if (!p) return;
-      await dbPut(STORES.projects, { ...p, genre: genre ?? undefined, updatedAt: new Date().toISOString() });
-      await mutate();
-    },
-    // AI 발상 모델 선택.
-    async updateAiModel(aiModel: AiModelChoice) {
-      const p = await dbGet<Project>(STORES.projects, projectId);
-      if (!p) return;
-      await dbPut(STORES.projects, { ...p, aiModel, updatedAt: new Date().toISOString() });
-      await mutate();
-    },
     // 마감일(YYYY-MM-DD). null이면 해제.
     async updateDeadline(deadline: string | null) {
       const p = await dbGet<Project>(STORES.projects, projectId);
@@ -156,11 +141,10 @@ export function useProjects() {
       await deleteNotesForProject(id);
       // 일별 집필 기록도 함께 정리 — 고아 기록 누적 방지.
       await deleteWritingLogsForProject(id);
-      // 영감 서랍 메모도 함께 정리.
-      await deleteIdeasForProject(id);
       // 화면은 없어졌지만 레코드가 남아 있을 수 있는 스토어도 함께 정리.
       await dbDeleteAllByProject(STORES.events, id);
       await dbDeleteAllByProject(STORES.terms, id);
+      await dbDeleteAllByProject(STORES.ideas, id);
       await dbDeleteAllByProject(STORES.relations, id);
       await dbDelete(STORES.projects, id);
       await mutate();

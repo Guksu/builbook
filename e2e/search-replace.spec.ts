@@ -70,7 +70,7 @@ test("작품 전체 바꾸기: 여러 문서를 한 번에 바꾸고, 바꾸기 
   await expect(editor).not.toContainText("강서준");
 
   // 바꾸기 전 본문이 스냅샷으로 남아 있다
-  await page.keyboard.press("ControlOrMeta+Shift+Digit4"); // 인스펙터
+  await page.keyboard.press("ControlOrMeta+Shift+Digit3"); // 인스펙터
   await page.getByRole("tab", { name: "스냅샷" }).click();
   await expect(page.getByText(/전체 바꾸기 전 자동 저장/)).toBeVisible();
 

@@ -8,7 +8,6 @@ import type { DocumentNode } from "@entities/document";
 import type { Snapshot } from "@entities/snapshot";
 import type { Note } from "@entities/note";
 import type { WritingLog } from "@entities/writing-log";
-import type { Idea } from "@entities/idea";
 
 export const BACKUP_FORMAT = "builbook-backup";
 /** 백업 파일 스키마 버전. 구조가 바뀌면 올린다(읽기 호환은 아래 parseBackup이 판정). */
@@ -35,7 +34,7 @@ export interface BackupData {
   events: LegacyRecord[];
   terms: LegacyRecord[];
   /** v1 파일에는 없을 수 있다 — parseBackup이 빈 배열로 채운다. */
-  ideas: Idea[];
+  ideas: LegacyRecord[];
   relations: LegacyRecord[];
 }
 
@@ -322,25 +321,34 @@ export function planImport(
   };
 }
 
+// 화면이 없어진 스토어(events·terms·ideas·relations)는 이름을 나누지 않고 "예전 기록"으로 묶는다.
+const LEGACY_LABEL = "예전 기록";
 const STORE_LABEL: Record<BackupStore, string> = {
   projects: "작품",
   documents: "문서",
   snapshots: "스냅샷",
   notes: "노트",
   writingLogs: "집필 기록",
-  events: "사건",
-  terms: "용어",
-  ideas: "아이디어",
-  relations: "관계",
+  events: LEGACY_LABEL,
+  terms: LEGACY_LABEL,
+  ideas: LEGACY_LABEL,
+  relations: LEGACY_LABEL,
 };
 
 // "작품 2개 추가 · 문서 5개 갱신" 같은 사람이 읽는 한 줄. 변화 없는 스토어는 생략한다.
 export function describeSummary(summary: ImportSummary): string {
-  const parts: string[] = [];
+  // 이름이 같은 스토어끼리는 수를 합쳐 한 번만 적는다(순서는 BACKUP_STORES 그대로).
+  const totals = new Map<string, { added: number; updated: number }>();
   for (const store of BACKUP_STORES) {
-    const { added, updated } = summary[store];
-    if (added) parts.push(`${STORE_LABEL[store]} ${added}개 추가`);
-    if (updated) parts.push(`${STORE_LABEL[store]} ${updated}개 갱신`);
+    const total = totals.get(STORE_LABEL[store]) ?? { added: 0, updated: 0 };
+    total.added += summary[store].added;
+    total.updated += summary[store].updated;
+    totals.set(STORE_LABEL[store], total);
+  }
+  const parts: string[] = [];
+  for (const [label, { added, updated }] of totals) {
+    if (added) parts.push(`${label} ${added}개 추가`);
+    if (updated) parts.push(`${label} ${updated}개 갱신`);
   }
   return parts.length ? parts.join(" · ") : "새로 반영된 내용이 없어요.";
 }

@@ -11,7 +11,6 @@ export type WorkspaceViewMode = "editor" | "corkboard";
 export type WorkspacePanelKey =
   | "stats"
   | "search"
-  | "ideas"
   | "inspector";
 
 // 헤더에 칩 7개를 늘어놓으면 눈이 갈 곳이 없다(사용자 피드백). 자주 쓰는 인스펙터만 남기고
@@ -20,7 +19,6 @@ export type WorkspacePanelKey =
 const PANEL_MENU: { key: WorkspacePanelKey; label: string }[] = [
   { key: "stats", label: "현황" },
   { key: "search", label: "검색" },
-  { key: "ideas", label: "영감" },
 ];
 
 // compact: 좁은 화면(md 미만)에서 연 메뉴 — 숨긴 버튼들(패널·인스펙터·목표·집중)까지 "⋯" 하나에 담는다.
