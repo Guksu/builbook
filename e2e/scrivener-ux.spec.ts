@@ -21,7 +21,7 @@ test("Ctrl+P 빠른 열기로 문서를 찾아 연다", async ({ page }) => {
   await nameInput(page).press("Enter");
   await expect(nameInput(page)).toHaveCount(0);
 
-  await page.keyboard.press("Control+p");
+  await page.keyboard.press("ControlOrMeta+p");
   const dialog = page.getByRole("dialog", { name: "빠른 열기" });
   await expect(dialog).toBeVisible();
   await dialog.getByLabel("문서 이름 검색").fill("1화");
@@ -30,7 +30,7 @@ test("Ctrl+P 빠른 열기로 문서를 찾아 연다", async ({ page }) => {
   await expect(page.locator("main").getByRole("heading", { name: "1화", level: 1 })).toBeVisible();
 
   // Esc로 닫힌다
-  await page.keyboard.press("Control+p");
+  await page.keyboard.press("ControlOrMeta+p");
   await expect(dialog).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();

@@ -117,9 +117,9 @@ test("관계 종류별 색·라벨 색 띠가 붙고, 목록 보기로 전환하
   await createCharacter(page, "루나");
   // 테아르에 라벨 달기(인스펙터)
   await page.getByRole("treeitem", { name: "테아르" }).click();
-  await page.keyboard.press("Control+Shift+Digit6");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit6");
   await page.getByLabel("문서 라벨").selectOption({ index: 1 });
-  await page.keyboard.press("Control+Shift+Digit6");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit6");
 
   await openRelations(page);
   await expect(page.locator("rect[data-label-color]")).toHaveCount(1);
@@ -178,7 +178,7 @@ test("회차별 변화를 적으면 시점 보기·연표에 나타난다", asyn
   await expect(page.getByRole("table", { name: "관계 목록" })).toContainText("동맹이 된다");
 
   // 연표 패널에는 관계 변화를 다시 싣지 않는다(관계도 목록·시점에 이미 있다, 2026-10)
-  await page.keyboard.press("Control+Shift+Digit1");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit1");
   await expect(page.getByRole("heading", { name: "타임라인" })).toBeVisible();
   await expect(page.getByRole("region", { name: "관계 변화" })).toHaveCount(0);
 });
@@ -216,12 +216,12 @@ test("종류 색을 고르면 같은 종류의 선이 모두 바뀌고, 이미�
 test("회차에 연결된 연표 사건은 시점으로 고를 수 있다", async ({ page }) => {
   await createProjectAndOpen(page);
   // 연표 사건 하나를 1화에 연결
-  await page.keyboard.press("Control+Shift+Digit1");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit1");
   await page.getByRole("button", { name: "+ 사건" }).click();
   await page.getByLabel("사건 이름").fill("주인공 회귀");
   await page.getByLabel("연결할 회차").selectOption({ label: "1화" });
   await page.getByRole("button", { name: "추가", exact: true }).click();
-  await page.keyboard.press("Control+Shift+Digit1");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit1");
 
   await createCharacter(page, "테아르");
   await createCharacter(page, "루나");
@@ -270,7 +270,7 @@ test("노드 폭은 이름 길이를 따르고, 흑백 이미지도 내려받으
 
   // 인스펙터 요약
   await page.getByRole("treeitem", { name: "루나" }).click();
-  await page.keyboard.press("Control+Shift+Digit6");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit6");
   const summary = page.getByRole("region", { name: "이 인물의 관계" });
   await expect(summary).toContainText("기사단장 로렌스");
   await expect(summary).toContainText("스승");
