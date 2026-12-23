@@ -1,23 +1,38 @@
 "use client";
 
-// 작업실 우측 패널 모음(인스펙터·집필 현황·검색).
+// 작업실 우측 패널 모음(참고·인스펙터·집필 현황·검색).
 // 모두 집중 모드에서는 숨고, 열림 여부는 헤더 칩과 같은 상태(openPanels)를 본다.
 
+import dynamic from "next/dynamic";
 import { Inspector } from "@widgets/inspector";
 import { SnapshotPanel } from "@widgets/snapshot-panel";
 import { StatsPanel } from "@widgets/stats-panel";
 import { SearchPanel } from "@features/search-document";
+import type { ManuscriptMirror, ReferenceFolder } from "@features/reference-folder";
 import type { DocumentNode } from "@entities/document";
-import { cn } from "@shared/ui";
+import { cn, ResizeHandle, usePersistedState } from "@shared/ui";
 import type { DocumentsApi, ProjectApi } from "../model/types";
 import type { WorkspacePanels } from "../model/useWorkspacePanels";
 import type { WorkspaceSelection } from "../model/useWorkspaceSelection";
 
+// 참고 패널은 처음 열 때 불러온다 — 마크다운·YAML 읽기 코드가 커서 작업실 첫 화면에 싣지 않는다.
+const ReferencePanel = dynamic(() => import("@widgets/reference-panel").then((m) => m.ReferencePanel), {
+  ssr: false,
+  loading: () => <p className="p-16 text-body-sm text-fg-weak">여는 중…</p>,
+});
+
 // 우측 패널 공통 클래스 — 넓은 화면은 본문 옆에 나란히, 좁은 화면(md 미만)은 헤더 아래 오버레이.
 // 헤더는 가리지 않아 칩으로 다시 닫을 수 있다.
-const SIDE_PANEL =
-  "shrink-0 overflow-y-auto border-l border-border bg-surface p-16 " +
+const SIDE_PANEL_FRAME =
+  "shrink-0 border-l border-border bg-surface " +
   "max-md:fixed max-md:bottom-0 max-md:right-0 max-md:top-48 max-md:z-30 max-md:!w-[min(100vw,360px)] max-md:shadow-lg";
+const SIDE_PANEL = `${SIDE_PANEL_FRAME} overflow-y-auto p-16`;
+
+// 참고 패널 너비(px) — 손잡이를 끌어 바꾸고 브라우저에 기억한다. 지도·그림을 볼 때는 넓게 쓴다.
+// 본문이 너무 좁아지지 않게 화면 너비에서 바인더와 본문 몫(600px)은 남긴다(아래 md:max-w).
+const REFERENCE_WIDTH = { initial: 420, min: 300, max: 1200 };
+const isWidth = (v: unknown): v is number =>
+  typeof v === "number" && v >= REFERENCE_WIDTH.min && v <= REFERENCE_WIDTH.max;
 
 interface WorkspaceSidePanelsProps {
   projectId: string;
@@ -35,6 +50,9 @@ interface WorkspaceSidePanelsProps {
   onSearchSelect: (docId: string, query: string) => void;
   /** 작품 전체 바꾸기. */
   onReplaceAll: (query: string, replacement: string) => Promise<void>;
+  /** 작품에 이은 컴퓨터 폴더와, 원고를 그 폴더에 쓰는 상태. */
+  folder: ReferenceFolder;
+  mirror: ManuscriptMirror;
 }
 
 export function WorkspaceSidePanels({
@@ -49,13 +67,38 @@ export function WorkspaceSidePanels({
   onRestored,
   onSearchSelect,
   onReplaceAll,
+  folder,
+  mirror,
 }: WorkspaceSidePanelsProps) {
+  const [referenceWidth, setReferenceWidth] = usePersistedState<number>(
+    "builbook:reference-width",
+    REFERENCE_WIDTH.initial,
+    isWidth,
+  );
   const { selected, setSelectedId } = selection;
   const { openPanels, inspectorTab, setInspectorTab, focusMode } = panels;
   const { project } = projectApi;
 
   return (
     <>
+      {/* 우: 참고 — 이은 폴더의 설정 문서·그림·지도. 본문 바로 옆에 둔다. 왼쪽 가장자리를 끌어 너비를 바꾼다. */}
+      {openPanels.reference && !focusMode && (
+        <aside
+          className={cn(SIDE_PANEL_FRAME, "relative overflow-hidden md:max-w-[calc(100vw-600px)]")}
+          style={{ width: referenceWidth }}
+        >
+          <ResizeHandle
+            width={referenceWidth}
+            min={REFERENCE_WIDTH.min}
+            max={REFERENCE_WIDTH.max}
+            onChange={setReferenceWidth}
+            label="참고 패널 너비"
+            className="max-md:hidden"
+          />
+          <ReferencePanel projectId={projectId} folder={folder} mirror={mirror} />
+        </aside>
+      )}
+
       {/* 우: 인스펙터 (기본 접힘) — 정보 / 스냅샷 탭. 집중 모드에서는 숨김 */}
       {openPanels.inspector && !focusMode && (
         <aside className={cn(SIDE_PANEL, "w-[280px]")}>
