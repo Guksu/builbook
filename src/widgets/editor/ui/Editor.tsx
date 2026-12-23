@@ -77,6 +77,11 @@ export function Editor({
     ],
     content: initialContent ?? EMPTY_DOC,
     immediatelyRender: false, // SSR hydration 안전
+    // 친 글자가 그대로 남는다(2026-12 사용자 결정). 줄 앞의 '- '·'1. '·'> '·'# '와 '---'·'***',
+    // '**말**'·'*말*'이 목록·제목·구분선·굵게로 바뀌면 그 기호가 연재처에 붙는 글에서 빠졌다.
+    // 굵게·기울임·취소선·인용·구분선은 툴바와 단축키로 넣는다.
+    enableInputRules: false,
+    enablePasteRules: false,
     editorProps: {
       attributes: {
         class:
