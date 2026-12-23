@@ -8,7 +8,6 @@ import type { DocumentNode } from "@entities/document";
 import type { Snapshot } from "@entities/snapshot";
 import type { Note } from "@entities/note";
 import type { WritingLog } from "@entities/writing-log";
-import type { StoryEvent } from "@entities/story-event";
 import type { Term } from "@entities/term";
 import type { Idea } from "@entities/idea";
 import {
@@ -48,7 +47,7 @@ export async function readAllData(): Promise<BackupData> {
     dbGetAll<Snapshot>(STORES.snapshots),
     dbGetAll<Note>(STORES.notes),
     dbGetAll<WritingLog>(STORES.writingLogs),
-    dbGetAll<StoryEvent>(STORES.events),
+    dbGetAll<LegacyRecord>(STORES.events),
     dbGetAll<Term>(STORES.terms),
     dbGetAll<Idea>(STORES.ideas),
     dbGetAll<LegacyRecord>(STORES.relations),

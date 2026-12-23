@@ -79,7 +79,7 @@ test("옛 리서치 노트는 작업실을 열 때 '리서치 노트' 폴더의 
 test("패널 메뉴에 리서치가 없고, 노트가 없는 작품에는 폴더가 생기지 않는다", async ({ page }) => {
   await createProjectAndOpen(page);
   await page.getByRole("button", { name: "패널", exact: true }).click();
-  await expect(page.getByRole("menuitemcheckbox", { name: "연표" })).toBeVisible();
+  await expect(page.getByRole("menuitemcheckbox", { name: "현황" })).toBeVisible();
   await expect(page.getByRole("menuitemcheckbox", { name: /리서치/ })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(tree(page).getByRole("treeitem", { name: "리서치 노트" })).toHaveCount(0);

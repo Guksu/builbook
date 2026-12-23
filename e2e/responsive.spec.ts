@@ -52,7 +52,7 @@ test("휴대폰 폭: 상단 바가 화면 밖으로 넘치지 않고, 숨긴 도
 
   await page.getByRole("button", { name: "더 보기" }).click();
   const menu = page.getByRole("menu", { name: "더 보기 메뉴" });
-  await expect(menu.getByRole("menuitemcheckbox")).toHaveText(["연표", "현황", "점검", "검색", "영감", "인스펙터"]);
+  await expect(menu.getByRole("menuitemcheckbox")).toHaveText(["현황", "점검", "검색", "영감", "인스펙터"]);
   await expect(menu.getByRole("menuitem")).toHaveText(["목표", "집중 모드", "미리보기", "내보내기"]);
 
   await menu.getByRole("menuitemcheckbox", { name: "현황" }).click();

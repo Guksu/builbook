@@ -14,7 +14,6 @@ import {
 import { deleteSnapshotsForDocuments } from "@entities/snapshot";
 import { deleteNotesForProject } from "@entities/note";
 import { deleteWritingLogsForProject } from "@entities/writing-log";
-import { deleteStoryEventsForProject } from "@entities/story-event";
 import { deleteTermsForProject } from "@entities/term";
 import { deleteIdeasForProject } from "@entities/idea";
 import type { Project, CompilePreset, AiModelChoice } from "../model/types";
@@ -158,13 +157,12 @@ export function useProjects() {
       await deleteNotesForProject(id);
       // 일별 집필 기록도 함께 정리 — 고아 기록 누적 방지.
       await deleteWritingLogsForProject(id);
-      // 타임라인 사건도 함께 정리 — 고아 사건 누적 방지.
-      await deleteStoryEventsForProject(id);
       // 고유명사 사전도 함께 정리 — 고아 용어 누적 방지.
       await deleteTermsForProject(id);
       // 영감 서랍 메모도 함께 정리.
       await deleteIdeasForProject(id);
       // 화면은 없어졌지만 레코드가 남아 있을 수 있는 스토어도 함께 정리.
+      await dbDeleteAllByProject(STORES.events, id);
       await dbDeleteAllByProject(STORES.relations, id);
       await dbDelete(STORES.projects, id);
       await mutate();
