@@ -6,8 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { useQuickOpenShortcut } from "@features/quick-open";
-import { nextStatus, docStatusLabel } from "@features/corkboard";
-import type { DocumentNode } from "@entities/document";
+import { nextStatus, docStatusLabel, type DocumentNode } from "@entities/document";
 import { useToast } from "@shared/ui";
 import type { DocumentsApi } from "./types";
 import type { WorkspacePanelKey } from "@widgets/workspace-header";

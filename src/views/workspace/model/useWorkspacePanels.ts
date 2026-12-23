@@ -1,16 +1,13 @@
 "use client";
 
 // 작업실 화면의 '무엇이 열려 있나' 상태 모음.
-// 우측 패널(표시등 매핑 포함) · 보기 모드(본문↔카드) · 집중 모드(ESC 해제) ·
-// 좁은 화면 바인더 드로어 · 인스펙터 탭 · 코르크보드 필터를 한 훅으로 묶는다.
+// 우측 패널(표시등 매핑 포함) · 집중 모드(ESC 해제) ·
+// 좁은 화면 바인더 드로어 · 인스펙터 탭을 한 훅으로 묶는다.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
-import { isCardSize, type CardLabelFilter, type CardSize } from "@features/corkboard";
-import type { WorkspacePanelKey, WorkspaceViewMode } from "@widgets/workspace-header";
+import type { WorkspacePanelKey } from "@widgets/workspace-header";
 import { usePersistedState } from "@shared/ui";
-
-export type { WorkspaceViewMode };
 
 /** 패널 순서 = 단축키 번호(Ctrl/⌘+Shift+1~3)와 헤더 메뉴 순서. */
 export const PANEL_KEYS: readonly WorkspacePanelKey[] = [
@@ -38,8 +35,6 @@ export interface WorkspacePanels {
   setInspectorTab: Dispatch<SetStateAction<InspectorTab>>;
   binderOpen: boolean;
   setBinderOpen: Dispatch<SetStateAction<boolean>>;
-  viewMode: WorkspaceViewMode;
-  setViewMode: Dispatch<SetStateAction<WorkspaceViewMode>>;
   focusMode: boolean;
   setFocusMode: Dispatch<SetStateAction<boolean>>;
   previewOpen: boolean;
@@ -49,10 +44,6 @@ export interface WorkspacePanels {
   /** 목표 창(작품·마감·하루·회차 목표를 한 곳에서). */
   goalsOpen: boolean;
   setGoalsOpen: Dispatch<SetStateAction<boolean>>;
-  cardLabelFilter: CardLabelFilter;
-  setCardLabelFilter: (next: CardLabelFilter) => void;
-  cardSize: CardSize;
-  setCardSize: (next: CardSize) => void;
 }
 
 export function useWorkspacePanels(projectId: string): WorkspacePanels {
@@ -83,20 +74,7 @@ export function useWorkspacePanels(projectId: string): WorkspacePanels {
     }
     return out;
   }, [setOpenPanels]);
-  // 가운데 영역 보기 모드: 본문(에디터) · 카드(코르크보드).
-  const [viewMode, setViewMode] = useState<WorkspaceViewMode>("editor");
   const [previewOpen, setPreviewOpen] = useState(false);
-  // 코르크보드 라벨 필터·카드 크기 — 작품별로 기억. 범위는 선택된 폴더가 결정한다.
-  const [cardLabelFilter, setCardLabelFilter] = usePersistedState<CardLabelFilter>(
-    `builbook:card-label-filter:${projectId}`,
-    null,
-    (v): v is CardLabelFilter => v === null || typeof v === "string",
-  );
-  const [cardSize, setCardSize] = usePersistedState<CardSize>(
-    `builbook:card-size:${projectId}`,
-    "medium",
-    isCardSize,
-  );
   // 집중 모드: 주변 UI를 숨기고 본문에만 몰입(에디터 인스턴스는 재마운트 없이 유지).
   const [focusMode, setFocusMode] = useState(false);
 
@@ -118,8 +96,6 @@ export function useWorkspacePanels(projectId: string): WorkspacePanels {
     setInspectorTab,
     binderOpen,
     setBinderOpen,
-    viewMode,
-    setViewMode,
     focusMode,
     setFocusMode,
     previewOpen,
@@ -128,9 +104,5 @@ export function useWorkspacePanels(projectId: string): WorkspacePanels {
     setExportOpen,
     goalsOpen,
     setGoalsOpen,
-    cardLabelFilter,
-    setCardLabelFilter,
-    cardSize,
-    setCardSize,
   };
 }

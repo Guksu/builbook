@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// 화면 설정 기억 — 바인더 정렬, 코르크보드 카드 크기, 컴파일 프리셋(작품 데이터).
+// 화면 설정 기억 — 바인더 정렬, 컴파일 프리셋(작품 데이터).
 
 async function createProjectAndOpen(page: Page, title = "기억 테스트") {
   await page.goto("/dashboard");
@@ -18,16 +18,6 @@ test("바인더 정렬 기준은 새로고침 후에도 유지된다", async ({ 
   await page.reload();
   await page.getByRole("button", { name: "정렬" }).click();
   await expect(page.getByRole("menuitemradio", { name: "이름순" })).toHaveAttribute("aria-checked", "true");
-});
-
-test("코르크보드 카드 크기는 새로고침 후에도 유지된다", async ({ page }) => {
-  await createProjectAndOpen(page);
-  await page.getByRole("button", { name: "카드", exact: true }).click();
-  await page.getByRole("group", { name: "카드 크기" }).getByRole("button", { name: "작게" }).click();
-  await expect(page.getByRole("list", { name: "코르크보드 카드" })).toHaveAttribute("data-card-size", "small");
-  await page.reload();
-  await page.getByRole("button", { name: "카드", exact: true }).click();
-  await expect(page.getByRole("list", { name: "코르크보드 카드" })).toHaveAttribute("data-card-size", "small");
 });
 
 test("컴파일 프리셋을 저장하면 다시 열었을 때 옵션이 되살아난다", async ({ page }) => {

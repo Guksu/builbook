@@ -4,9 +4,6 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { cn, ContextMenu, useModLabel } from "@shared/ui";
 
-/** 가운데 화면 — 본문(에디터) · 카드(코르크보드). */
-export type WorkspaceViewMode = "editor" | "corkboard";
-
 /** 오른쪽 레일 패널 식별자 — 열림 표시등·토글이 공유하는 단일 키. */
 export type WorkspacePanelKey =
   | "stats"
@@ -32,8 +29,6 @@ interface WorkspaceHeaderProps {
   onRenameProject?: (title: string) => void;
   /** 작품 전체 분량 표기(예: "12,345자") — 편집 중 문서는 실시간 값으로 치환된 합계. */
   totalLabel: string;
-  viewMode: WorkspaceViewMode;
-  onChangeViewMode: (mode: WorkspaceViewMode) => void;
   openPanels: Record<WorkspacePanelKey, boolean>;
   onTogglePanel: (key: WorkspacePanelKey) => void;
   onOpenPreview: () => void;
@@ -50,15 +45,13 @@ interface WorkspaceHeaderProps {
 }
 
 /**
- * 작업 화면 상단 바 — 좌(작품 정체성) · 중(본문↔카드 전환) · 우(패널 표시등·도구).
+ * 작업 화면 상단 바 — 좌(작품 정체성) · 우(패널 표시등·도구).
  * 패널 토글은 라벨을 바꾸지 않고 표시등(dot)으로 열림 상태를 보여준다.
  */
 export function WorkspaceHeader({
   projectTitle,
   onRenameProject,
   totalLabel,
-  viewMode,
-  onChangeViewMode,
   openPanels,
   onTogglePanel,
   onOpenPreview,
@@ -104,8 +97,8 @@ export function WorkspaceHeader({
   ];
   return (
     <header className="flex h-48 items-center gap-16 border-b border-border pl-8 pr-12 max-md:gap-8 max-md:overflow-x-auto">
-      {/* 좌: 어디에서 얼마나 쓰고 있는지 — 좁은 화면에서는 줄어들지 않고 제목만 자른다 */}
-      <div className="flex min-w-0 flex-1 items-center gap-6 max-md:max-w-[44vw] max-md:flex-none">
+      {/* 좌: 어디에서 얼마나 쓰고 있는지 — 자리가 모자라면 제목만 자른다 */}
+      <div className="flex min-w-0 flex-1 items-center gap-6">
         {/* 좁은 화면: 바인더는 드로어 — 여기서 연다 */}
         {onToggleBinder && (
           <button
@@ -130,26 +123,6 @@ export function WorkspaceHeader({
           {totalLabel}
         </span>
         {goalSlot}
-      </div>
-
-      {/* 중: 가운데 화면 전환 — 본문 · 카드 */}
-      <div
-        role="group"
-        aria-label="가운데 화면 전환"
-        className="flex shrink-0 rounded-lg bg-surface p-2"
-      >
-        <SegmentButton
-          active={viewMode === "editor"}
-          onClick={() => onChangeViewMode("editor")}
-          icon={<IconLines />}
-          label="본문"
-        />
-        <SegmentButton
-          active={viewMode === "corkboard"}
-          onClick={() => onChangeViewMode("corkboard")}
-          icon={<IconCards />}
-          label="카드"
-        />
       </div>
 
       {/* 우: 패널 표시등 그룹 · 일회성 동작 · 모드 */}
@@ -265,33 +238,6 @@ function IconMore() {
   );
 }
 
-function SegmentButton({
-  active,
-  onClick,
-  icon,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "flex h-28 items-center gap-6 rounded-md px-10 text-caption transition-colors",
-        active ? "bg-bg text-fg shadow-sm" : "text-fg-weak hover:text-fg",
-      )}
-    >
-      {icon}
-      <span className="max-sm:hidden">{label}</span>
-    </button>
-  );
-}
-
 function PanelChip({
   label,
   hint,
@@ -353,62 +299,6 @@ function IconChevronLeft() {
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function IconLines() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
-      <path
-        d="M3 4.5h10M3 8h10M3 11.5h6"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function IconCards() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
-      <rect
-        x="2.5"
-        y="2.5"
-        width="4.5"
-        height="4.5"
-        rx="1"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <rect
-        x="9"
-        y="2.5"
-        width="4.5"
-        height="4.5"
-        rx="1"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <rect
-        x="2.5"
-        y="9"
-        width="4.5"
-        height="4.5"
-        rx="1"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <rect
-        x="9"
-        y="9"
-        width="4.5"
-        height="4.5"
-        rx="1"
-        stroke="currentColor"
-        strokeWidth="1.5"
       />
     </svg>
   );

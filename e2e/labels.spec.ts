@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// 라벨 · 상태 · 문서 메모(스크리브너의 Label / Status / Document Notes) —
+// 라벨 · 상태 · 시놉시스 · 문서 메모(스크리브너의 Label / Status / Synopsis / Document Notes) —
 // 인스펙터에서 지정하고, 바인더 행에서 색 막대·상태 점으로 알아보고, 새로고침 후에도 남는다.
 
 async function createProjectAndOpen(page: Page) {
@@ -57,24 +57,21 @@ test("라벨을 만들어 문서에 달고, 메모와 함께 새로고침 뒤에
   await page.getByLabel("문서 라벨").selectOption({ label: "회상" });
   await expect(tree(page).getByTitle("라벨: 회상")).toBeVisible();
 
-  // 메모·상태도 함께 적어 둔다.
+  // 시놉시스·메모·상태도 함께 적어 둔다.
+  await page.getByLabel("시놉시스", { exact: true }).fill("주인공이 죽기 직전으로 돌아온다");
+  await page.getByLabel("시놉시스", { exact: true }).blur();
   await page.getByLabel("문서 메모").fill("떡밥 회수 잊지 말 것");
   await page.getByLabel("문서 메모").blur();
   await page.getByLabel("문서 상태").selectOption("revise");
 
   await page.reload();
   // 열린 패널은 작품별로 기억된다 — 인스펙터가 그대로 열려 있다.
+  await expect(page.getByLabel("시놉시스", { exact: true })).toHaveValue("주인공이 죽기 직전으로 돌아온다");
   await expect(page.getByLabel("문서 메모")).toHaveValue("떡밥 회수 잊지 말 것");
   await expect(page.getByLabel("문서 상태")).toHaveValue("revise");
   await expect(page.getByLabel("문서 라벨")).toHaveValue(/.+/);
   await expect(tree(page).getByTitle("라벨: 회상")).toBeVisible();
   await expect(tree(page).getByLabel("상태: 퇴고")).toBeVisible();
-
-  // 카드 보기에서도 라벨 이름이 보인다.
-  await page.getByRole("button", { name: "카드", exact: true }).click();
-  await expect(
-    page.getByRole("list", { name: "코르크보드 카드" }).getByText("회상"),
-  ).toBeVisible();
 });
 
 test("라벨을 지우면 그 라벨을 달고 있던 문서의 라벨도 비워진다", async ({ page }) => {

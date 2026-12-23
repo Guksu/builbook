@@ -27,12 +27,12 @@ async function waitSaved(page: Page) {
   await page.waitForTimeout(1200);
 }
 
-test("검색 결과를 누르면 카드 화면에서도 본문으로 넘어가 찾기 바에 그 위치를 보여 준다", async ({ page }) => {
+test("검색 결과를 누르면 그 문서가 열리고 찾기 바에 그 위치를 보여 준다", async ({ page }) => {
   await createProjectAndOpen(page);
   await newDocWithBody(page, "2화", "첫 줄.\n둘째 줄에 강서준이 있다.");
   await waitSaved(page);
 
-  await page.getByRole("button", { name: "카드", exact: true }).click();
+  await page.getByRole("treeitem", { name: "1화" }).click(); // 다른 문서를 보고 있어도 그 문서로 간다
   await page.keyboard.press("ControlOrMeta+Shift+Digit2"); // 검색
   const panel = page.getByRole("region", { name: "작품 검색" });
   await panel.getByLabel("문서 검색").fill("강서준");

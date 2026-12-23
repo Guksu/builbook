@@ -10,8 +10,8 @@ import {
   DOC_STATUS_ORDER,
   docStatusLabel,
   normalizeStatus,
-} from "@features/corkboard";
-import type { DocumentNode } from "@entities/document";
+  type DocumentNode,
+} from "@entities/document";
 import {
   LABEL_COLORS,
   LABEL_COLOR_CLASS,
@@ -140,7 +140,7 @@ export function Inspector({
             />
           </div>
 
-          {/* 진행 상태 — 코르크보드 상태 칩과 같은 값(단일 출처: features/corkboard) */}
+          {/* 진행 상태 — 바인더의 상태 점과 같은 값(단일 출처: entities/document) */}
           <div className="flex items-center justify-between gap-8">
             <label htmlFor="doc-status" className="text-fg-weak">
               상태

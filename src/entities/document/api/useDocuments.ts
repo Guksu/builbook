@@ -132,7 +132,7 @@ export function useDocuments(projectId: string) {
       await mutate();
     },
 
-    // 진행 상태 설정(초고/퇴고/완료). 코르크보드 상태 칩이 호출한다.
+    // 진행 상태 설정(초고/퇴고/완료). 인스펙터와 Alt+S가 호출한다.
     async updateStatus(id: string, status: string) {
       const doc = await dbGet<DocumentNode>(STORES.documents, id);
       if (!doc) return;

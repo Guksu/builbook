@@ -40,7 +40,7 @@ export function WorkspacePage() {
   const tabConflict = useTabGuard(selected?.type === "DOC" ? selectedId : null);
 
   const panels = useWorkspacePanels(id);
-  const { openPanels, panelSetters, viewMode, focusMode } = panels;
+  const { openPanels, panelSetters, focusMode } = panels;
 
   const {
     reloadToken,
@@ -62,7 +62,6 @@ export function WorkspacePage() {
     documents,
     selectedId,
     setSelectedId,
-    setViewMode: panels.setViewMode,
     closeSearch: () => panelSetters.search(false),
     reloadEditors: handleRestored,
   });
@@ -92,8 +91,6 @@ export function WorkspacePage() {
           projectTitle={project?.title}
           onRenameProject={projectApi.renameProject}
           totalLabel={formatCount(projectTotalWords, unit)}
-          viewMode={viewMode}
-          onChangeViewMode={panels.setViewMode}
           openPanels={openPanels}
           onTogglePanel={(key) => panelSetters[key]((v) => !v)}
           onOpenPreview={() => panels.setPreviewOpen(true)}
@@ -135,13 +132,10 @@ export function WorkspacePage() {
           documents={documents}
           selection={selection}
           panels={panels}
-          project={project}
           docs={docs}
           isLoading={isLoading}
           error={error}
           tabConflict={tabConflict}
-          onMove={handleMove}
-          onMoveToParent={handleMoveToParent}
           reloadToken={reloadToken}
           liveWords={liveWords}
           unit={unit}

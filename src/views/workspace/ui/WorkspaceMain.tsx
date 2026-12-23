@@ -1,18 +1,16 @@
 "use client";
 
-// 작업실 가운데 영역. 로딩·오류·탭 충돌 배너부터 코르크보드(툴바 포함)·빈 상태·
-// 에디터·스크리브닝 연속 보기·집중 모드 오버레이까지, 본문 자리에 오는 것들을 모두 그린다.
+// 작업실 가운데 영역. 로딩·오류·탭 충돌 배너부터 빈 상태·에디터·스크리브닝 연속 보기·집중 모드 오버레이까지, 본문 자리에 오는 것들을 모두 그린다.
 
 import type { JSONContent } from "@tiptap/react";
 import { Editor } from "@widgets/editor";
 import { Scrivenings } from "@widgets/scrivenings";
-import { Corkboard, CorkboardToolbar } from "@widgets/corkboard";
 import type { GoalProgress } from "@features/writing-goals";
 import { TabConflictBanner } from "@features/tab-guard";
 import type { DocumentNode } from "@entities/document";
 import { ProgressBar, cn } from "@shared/ui";
 import { formatCount, type CountUnit } from "@shared/lib";
-import type { DocumentsApi, ProjectApi } from "../model/types";
+import type { DocumentsApi } from "../model/types";
 import type { FindRequest } from "../model/useSearchActions";
 import type { WorkspacePanels } from "../model/useWorkspacePanels";
 import type { WorkspaceSelection } from "../model/useWorkspaceSelection";
@@ -22,13 +20,10 @@ interface WorkspaceMainProps {
   documents: DocumentNode[];
   selection: WorkspaceSelection;
   panels: WorkspacePanels;
-  project: ProjectApi["project"];
   docs: DocumentsApi;
   isLoading: boolean;
   error: DocumentsApi["error"];
   tabConflict: boolean;
-  onMove: (dragId: string, targetId: string, mode: "into" | "before") => void | Promise<void>;
-  onMoveToParent: (docId: string, parentId: string | null) => void | Promise<void>;
   /** 스냅샷 복원 후 에디터를 재마운트시키는 토큰. */
   reloadToken: number;
   /** 현재 편집 중인 문서의 실시간 분량(선택 단위 기준). */
@@ -44,30 +39,18 @@ export function WorkspaceMain({
   documents,
   selection,
   panels,
-  project,
   docs,
   isLoading,
   error,
   tabConflict,
-  onMove,
-  onMoveToParent,
   reloadToken,
   liveWords,
   unit,
   focusProgress,
   findRequest,
 }: WorkspaceMainProps) {
-  const { selected, selectedId, setSelectedId, setLiveMeasure } = selection;
-  const {
-    viewMode,
-    setViewMode,
-    cardLabelFilter,
-    setCardLabelFilter,
-    cardSize,
-    setCardSize,
-    focusMode,
-    setFocusMode,
-  } = panels;
+  const { selected, setSelectedId, setLiveMeasure } = selection;
+  const { focusMode, setFocusMode } = panels;
 
   return (
     <main className="relative min-w-0 flex-1 overflow-y-auto bg-bg">
@@ -78,37 +61,7 @@ export function WorkspaceMain({
       {error && (
         <p className="p-24 text-body text-error">문서를 불러오지 못했어요.</p>
       )}
-      {!isLoading && !error && viewMode === "corkboard" && (
-        <>
-          <CorkboardToolbar
-            scopeTitle={selected?.type === "FOLDER" ? selected.title : null}
-            onClearScope={() => setSelectedId(null)}
-            labels={project?.labels}
-            labelFilter={cardLabelFilter}
-            onChangeLabelFilter={setCardLabelFilter}
-            cardSize={cardSize}
-            onChangeCardSize={setCardSize}
-          />
-          <Corkboard
-            scopeId={selected?.type === "FOLDER" ? selected.id : null}
-            scopeParentId={selected?.type === "FOLDER" ? selected.parentId : undefined}
-            onMoveToParent={onMoveToParent}
-            labelFilter={cardLabelFilter}
-            cardSize={cardSize}
-            documents={documents}
-            selectedId={selectedId}
-            onOpen={(docId) => {
-              setSelectedId(docId);
-              setViewMode("editor"); // 카드를 열면 곧바로 본문으로
-            }}
-            onUpdateSynopsis={docs.updateSynopsis}
-            onUpdateStatus={docs.updateStatus}
-            labels={project?.labels}
-            onMove={onMove}
-          />
-        </>
-      )}
-      {!isLoading && !error && !selected && viewMode === "editor" && (
+      {!isLoading && !error && !selected && (
         <div className="flex h-full flex-col items-center justify-center gap-8 text-center text-fg-weak">
           <p className="text-body-lg">왼쪽에서 문서를 선택하거나</p>
           <p className="text-body">
@@ -116,7 +69,7 @@ export function WorkspaceMain({
           </p>
         </div>
       )}
-      {selected && selected.type === "DOC" && viewMode === "editor" && (
+      {selected && selected.type === "DOC" && (
         <Editor
           key={`${selected.id}:${reloadToken}`}
           documentId={selected.id}
@@ -130,7 +83,7 @@ export function WorkspaceMain({
         />
       )}
       {/* 폴더를 고르면 그 아래 회차를 한 장으로 이어 본다(스크리브너 Scrivenings) */}
-      {selected && selected.type === "FOLDER" && viewMode === "editor" && (
+      {selected && selected.type === "FOLDER" && (
         <Scrivenings
           key={`${selected.id}:${reloadToken}`}
           folder={selected}

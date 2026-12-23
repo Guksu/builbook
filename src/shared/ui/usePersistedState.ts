@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { readJson, writeJson } from "@shared/lib";
 
 /**
- * localStorage에 남는 화면 설정(정렬·필터·카드 크기 같은 것).
+ * localStorage에 남는 화면 설정(정렬·필터·열린 패널 같은 것).
  * 첫 렌더는 initial(서버와 같은 값)로 시작하고 마운트 뒤 저장값을 읽는다 — hydration 불일치 방지.
  * key가 바뀌면(작품 전환) 그 키의 값을 다시 읽는다.
  */

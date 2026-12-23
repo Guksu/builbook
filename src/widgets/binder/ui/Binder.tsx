@@ -9,14 +9,19 @@ import {
   type ContextMenuItem,
 } from "@shared/ui";
 import type { DocumentNode } from "@entities/document";
-import { kindLabel, nextEpisodeTitle, nextFolderTitle } from "@entities/document";
+import {
+  docStatusLabel,
+  kindLabel,
+  nextEpisodeTitle,
+  nextFolderTitle,
+  normalizeStatus,
+} from "@entities/document";
 import {
   LABEL_COLOR_CLASS,
   findLabel,
   withDefaultLabels,
   type ProjectLabel,
 } from "@entities/project";
-import { docStatusLabel, normalizeStatus } from "@features/corkboard";
 import {
   BINDER_SORTS,
   BINDER_SORT_LABEL,

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-// 컴파일 옵션(회차 범위·구분·제목) + 코르크보드 폴더 범위·라벨 필터.
+// 컴파일 옵션(회차 범위·구분·제목).
 
 async function createProjectAndOpen(page: Page, title = "컴파일 테스트") {
   await page.goto("/dashboard");
@@ -47,31 +47,4 @@ test("컴파일 옵션: 회차 범위와 구분선, 제목 제외가 TXT에 반�
   const download = await downloadPromise;
   const text = readFileSync(await download.path(), "utf8");
   expect(text).toBe("2화\n\n둘째 본문\n\n* * *\n\n3화\n\n셋째 본문\n");
-});
-
-test("코르크보드: 폴더를 고르면 그 폴더 카드만, 전체 보기로 돌아온다", async ({ page }) => {
-  await createProjectAndOpen(page);
-  await page.getByRole("button", { name: "새 폴더" }).click();
-  await nameInput(page).fill("2부");
-  await nameInput(page).press("Enter");
-  await expect(nameInput(page)).toHaveCount(0);
-  const tree = page.getByRole("tree", { name: "문서 트리" });
-  await tree.getByRole("treeitem", { name: "2부" }).click({ button: "right" });
-  await page.getByRole("menuitem", { name: "새 문서" }).click();
-  await nameInput(page).fill("속회차");
-  await nameInput(page).press("Enter");
-  await expect(nameInput(page)).toHaveCount(0);
-
-  // 폴더 선택 → 카드 보기 → 범위가 폴더
-  await tree.getByRole("treeitem", { name: "2부" }).click();
-  await page.getByRole("button", { name: "카드", exact: true }).click();
-  await expect(page.getByLabel("코르크보드 범위")).toHaveText("2부");
-  await expect(page.getByRole("article")).toHaveCount(1);
-  await page.getByRole("button", { name: "전체 보기" }).click();
-  await expect(page.getByLabel("코르크보드 범위")).toHaveText("작품 전체");
-  await expect(page.getByRole("article")).toHaveCount(3); // 1화 · 2부 · 속회차
-
-  // 라벨 필터: 라벨 없음 → 문서 카드 2개(폴더 제외)
-  await page.getByLabel("카드 라벨 필터").selectOption("none");
-  await expect(page.getByRole("article")).toHaveCount(2);
 });
