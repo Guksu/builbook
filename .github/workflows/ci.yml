@@ -27,7 +27,9 @@ jobs:
 
   e2e:
     name: 브라우저 테스트 (Playwright)
-    runs-on: ubuntu-latest
+    # ubuntu-latest가 26.04로 바뀌면서 Playwright 1.60이 브라우저를 설치하지 못한다
+    # ("Playwright does not support chromium on ubuntu26.04-x64"). Playwright를 올릴 때까지 24.04로 고정한다.
+    runs-on: ubuntu-24.04
     needs: check
     env:
       CI: "1"

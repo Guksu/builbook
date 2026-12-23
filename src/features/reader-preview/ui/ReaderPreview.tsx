@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Modal, cn } from "@shared/ui";
-import { readerStats, toParagraphs } from "../lib/readerText";
+import { readerStats, toReaderLines } from "../lib/readerText";
 
 export interface ReaderPreviewProps {
   open: boolean;
@@ -28,7 +28,7 @@ const SIZE_LABEL: Record<FontSize, string> = { sm: "작게", md: "보통", lg: "
  */
 export function ReaderPreview({ open, onClose, title, content }: ReaderPreviewProps) {
   const [size, setSize] = useState<FontSize>("md");
-  const paragraphs = toParagraphs(content);
+  const lines = toReaderLines(content);
   const stats = readerStats(content);
 
   return (
@@ -77,13 +77,15 @@ export function ReaderPreview({ open, onClose, title, content }: ReaderPreviewPr
           BODY_SIZE[size],
         )}
       >
-        {paragraphs.length === 0 ? (
+        {lines.length === 0 ? (
           <p className="text-fg-weak">본문을 쓰면 독자가 보게 될 모습으로 보여드려요.</p>
         ) : (
-          paragraphs.map((p, i) => (
-            <p key={i} className="mb-16 text-fg">
-              {p}
-            </p>
+          // 줄마다 div — <p>는 골라서 복사하면 문단 사이에 빈 줄이 하나씩 더 들어간다.
+          // 빈 줄은 <br>로 한 줄 높이를 지킨다(복사해도 빈 줄 하나).
+          lines.map((line, i) => (
+            <div key={i} className="whitespace-pre-wrap text-fg">
+              {line || <br />}
+            </div>
           ))
         )}
       </article>

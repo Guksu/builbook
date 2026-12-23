@@ -40,6 +40,9 @@ export function ScriveningSection({ doc, projectId, onOpen }: ScriveningSectionP
     extensions: [StarterKit, Placeholder.configure({ placeholder: PLACEHOLDER }), PlatformClipboard],
     content: initial.current,
     immediatelyRender: false, // SSR hydration 안전
+    // 본문 에디터와 같다 — 친 글자가 그대로 남는다(기호 자동 변환 끔, 2026-12).
+    enableInputRules: false,
+    enablePasteRules: false,
     editorProps: {
       attributes: {
         class: "prose-editor min-h-80 outline-none text-body leading-relaxed text-fg",

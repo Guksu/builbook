@@ -17,20 +17,20 @@ test("Ctrl+Shift+2로 현황 패널을 열고 닫으며, 열린 상태는 새로
   const heading = page.getByRole("heading", { name: "집필 현황" });
   await expect(heading).toHaveCount(0);
 
-  await page.keyboard.press("Control+Shift+Digit2");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit2");
   await expect(heading).toBeVisible();
   await expect(page.getByRole("button", { name: "패널", exact: true })).toContainText("1");
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "집필 현황" })).toBeVisible();
 
-  await page.keyboard.press("Control+Shift+Digit2");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit2");
   await expect(page.getByRole("heading", { name: "집필 현황" })).toHaveCount(0);
 });
 
 test("Ctrl+Shift+6은 인스펙터, 메뉴에는 단축키가 표기된다", async ({ page }) => {
   await createProjectAndOpen(page);
-  await page.keyboard.press("Control+Shift+Digit6");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit6");
   await expect(page.getByRole("region", { name: "작품 목표" })).toBeVisible();
   await page.getByRole("button", { name: "패널", exact: true }).click();
   await expect(page.getByRole("menuitemcheckbox", { name: "연표" })).toContainText("Shift+1");
@@ -49,27 +49,29 @@ test("패널 메뉴의 이름이 잘리지 않고, 단축키 표기는 이름 �
     });
     expect(truncated).toBe(false);
   }
-  await expect(page.getByRole("menuitemcheckbox", { name: "영감" })).toHaveText(/^영감Ctrl\+Shift\+5$/);
+  await expect(page.getByRole("menuitemcheckbox", { name: "영감" })).toHaveText(/^영감(Ctrl|⌘)\+Shift\+5$/);
   // 휴지통은 패널이 아니라 바인더 맨 아래에 있다
   await expect(page.getByRole("menuitemcheckbox", { name: "휴지통" })).toHaveCount(0);
 });
 
-test("본문에 커서가 있어도 Ctrl+Shift+7·8은 문단을 목록으로 바꾸지 않는다('- ' 입력은 그대로)", async ({ page }) => {
+test("본문에 커서가 있어도 Ctrl+Shift+7·8은 문단을 목록으로 바꾸지 않는다('- '를 쳐도 글자 그대로)", async ({ page }) => {
   await createProjectAndOpen(page);
   const editor = page.locator("main .prose-editor");
   await editor.click();
   await page.keyboard.type("가 나 다");
 
-  await page.keyboard.press("Control+Shift+Digit6"); // 인스펙터는 열린다
+  await page.keyboard.press("ControlOrMeta+Shift+Digit6"); // 인스펙터는 열린다
   await expect(page.getByRole("region", { name: "작품 목표" })).toBeVisible();
   await editor.click();
-  await page.keyboard.press("Control+Shift+Digit7");
-  await page.keyboard.press("Control+Shift+Digit8");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit7");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit8");
   await expect(editor.locator("ul, ol")).toHaveCount(0);
   await expect(editor.locator("p").first()).toHaveText("가 나 다");
 
   await page.keyboard.press("End");
   await page.keyboard.press("Enter");
+  // 줄 앞에 '- '를 쳐도 목록이 되지 않는다(기호 자동 변환 끔, 2026-12).
   await page.keyboard.type("- 항목");
-  await expect(editor.locator("ul li")).toHaveText("항목");
+  await expect(editor.locator("ul, ol")).toHaveCount(0);
+  await expect(editor.locator("p").nth(1)).toHaveText("- 항목");
 });

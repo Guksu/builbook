@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isDialogue, readerStats, toParagraphs } from "./readerText";
+import { isDialogue, readerStats, toParagraphs, toReaderLines } from "./readerText";
 
 const doc = (...lines: string[]) => ({
   type: "doc",
@@ -20,6 +20,25 @@ describe("toParagraphs", () => {
 
   it("내용이 없으면 빈 배열", () => {
     expect(toParagraphs(null)).toEqual([]);
+  });
+});
+
+describe("toReaderLines", () => {
+  it("빈 문단을 빈 줄로 남긴다(장면 전환)", () => {
+    expect(toReaderLines(doc("첫 줄", "둘째 줄", "", "넷째 줄"))).toEqual(["첫 줄", "둘째 줄", "", "넷째 줄"]);
+  });
+
+  it("맨 앞과 맨 뒤의 빈 줄은 뺀다", () => {
+    expect(toReaderLines(doc("", "본문", "", ""))).toEqual(["본문"]);
+  });
+
+  it("줄 안의 공백은 건드리지 않는다", () => {
+    expect(toReaderLines(doc("  들여 쓴 줄"))).toEqual(["  들여 쓴 줄"]);
+  });
+
+  it("내용이 없으면 빈 배열", () => {
+    expect(toReaderLines(null)).toEqual([]);
+    expect(toReaderLines(doc(""))).toEqual([]);
   });
 });
 

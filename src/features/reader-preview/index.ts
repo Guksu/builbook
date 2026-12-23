@@ -4,5 +4,6 @@ export {
   isDialogue,
   readerStats,
   toParagraphs,
+  toReaderLines,
   type ReaderStats,
 } from "./lib/readerText";
