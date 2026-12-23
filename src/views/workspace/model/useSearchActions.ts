@@ -10,7 +10,6 @@ import { flushAllAutosaves } from "@features/autosave-document";
 import { replaceAcrossProject } from "@features/search-document";
 import type { DocumentNode } from "@entities/document";
 import { useToast } from "@shared/ui";
-import type { WorkspaceViewMode } from "./useWorkspacePanels";
 
 export interface FindRequest {
   docId: string;
@@ -22,7 +21,6 @@ interface UseSearchActionsParams {
   documents: DocumentNode[];
   selectedId: string | null;
   setSelectedId: Dispatch<SetStateAction<string | null>>;
-  setViewMode: Dispatch<SetStateAction<WorkspaceViewMode>>;
   closeSearch: () => void;
   /** 문서 캐시 갱신 + 에디터 재마운트(스냅샷 복원과 같은 후처리). */
   reloadEditors: () => Promise<void>;
@@ -32,7 +30,6 @@ export function useSearchActions({
   documents,
   selectedId,
   setSelectedId,
-  setViewMode,
   closeSearch,
   reloadEditors,
 }: UseSearchActionsParams) {
@@ -46,7 +43,6 @@ export function useSearchActions({
 
   function openResult(docId: string, query: string) {
     setSelectedId(docId);
-    setViewMode("editor"); // 카드·관계 화면에서 눌러도 본문으로 넘어간다
     setFindRequest({ docId, query, nonce: Date.now() });
     // 좁은 화면에서는 패널이 본문을 덮으므로 닫아서 그 위치를 보이게 한다.
     if (window.matchMedia("(max-width: 767px)").matches) closeSearch();

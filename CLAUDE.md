@@ -6,11 +6,13 @@
 
 **MVP-1 범위:** 문서 트리 + 에디터 + 자동저장 (Project·Document, 로컬). 로그인/User·Character·Snapshot 없음. 데이터 계층은 `src/shared/db`(idb) + entities 훅(SWR).
 
-**AI 문답: 제거됨(2026-09-15).** 온디바이스 Transformers.js 문답은 사용자 테스트에서 실용성 부족(0.6B 모델 한국어 품질, 919MB 다운로드, 원고를 못 보는 구조)으로 제거했다. 규칙 기반 도구(표기 흔들림 검사·문장 진단)는 유지.
+**AI 기능은 없다(2026-12-23).** 온디바이스 문답은 2026-09-15에, 작가 본인의 API 키를 쓰던 AI 발상(영감 서랍)은 2026-12-23에 뺐다. AI 하네스(에이전트·스킬)도 지웠고 git 기록에만 남아 있다.
 
-**AI 발상: 재도입(2026-09-17, 영감 서랍 2층).** 작가 본인의 Anthropic API 키로 브라우저에서 `@anthropic-ai/sdk`를 직접 호출한다(`dangerouslyAllowBrowser`, 서버 없음 유지). 키는 기본 세션 메모리(선택 시 localStorage), 백업·IndexedDB에는 넣지 않는다. 요청마다 보낼 내용을 미리 보여 주고 동의를 받으며, 결과는 메모로만 저장한다(본문 자동 삽입 없음). 코드: `src/shared/ai-client`, `src/features/idea-ai`.
+**설정은 builbook 밖에서 관리한다(2026-12-23).** 인물·관계·연표·세계관은 작품에 이은 컴퓨터 폴더의 지식 문서(md)로 관리한다. 그래서 인물 관계도, 연표, 점검, 인물·설정 카드 템플릿, 영감 서랍, 코르크보드를 뺐다.
 
-> 참고: 백엔드 하네스 에이전트/스킬(backend-engineer·data-modeler, nextjs-api·prisma-data-model)과 오케스트레이터 Phase 3, 그리고 **AI 하네스(ai-inference-engineer·client-ai-inference, 오케스트레이터 "AI 문답 기능 빌드")**는 현재 **휴면**(미사용). 추후 동기화/서버·AI 재도입 시 재가동.
+**뺀 기능의 데이터는 남긴다.** IndexedDB 스토어(`notes`·`events`·`terms`·`ideas`·`relations`)와 `DB_VERSION`은 그대로다. 백업·복원은 이 레코드를 해석하지 않고 옮기고(`LegacyRecord`), 작품을 지울 때는 스토어 이름으로 지운다(`dbDeleteAllByProject`). 작품·문서를 저장할 때는 기존 레코드를 펼쳐서 써서 타입에 없는 필드를 지우지 않는다. 예전에 만든 인물·설정 카드는 `DocumentNode.kind`로 구별하고 회차로 세지 않는다.
+
+> 참고: 백엔드 하네스 에이전트/스킬(backend-engineer·data-modeler, nextjs-api·prisma-data-model)과 오케스트레이터 Phase 3은 현재 **휴면**(미사용). 추후 동기화/서버 도입 시 재가동.
 
 **프론트 컨벤션:** Feature-Sliced Design(FSD). Next `app/`은 라우팅 전용 얇은 래퍼, 화면 로직은 `src/`(views·widgets·features·entities·shared). 별칭 `@views @widgets @features @entities @shared @app`. 서버 인프라(`lib/`·`app/api`·`middleware`)는 FSD 밖.
 
@@ -58,4 +60,5 @@
 | 2026-10-05 | **상단 바 정리 8 — 휴대폰 상단 바**: md 미만에서 패널·인스펙터·집중 버튼을 숨기고 "⋯" 메뉴 하나에 패널 토글·인스펙터·목표·집중 모드·미리보기·내보내기(`WorkspaceHeader` `HeaderMenu.compact`, `onOpenGoals`) | widgets/workspace-header, views/workspace, e2e/responsive.spec.ts | 390px에서 오른쪽 도구가 화면 밖으로 밀려 인스펙터·더 보기·집중이 안 보였다(캡처 확인). 명세: `docs/loops/2026-10-05-header-cleanup.md` |
 | 2026-10-09 | **줄바꿈 = 연재처 기준**: 복사 시 문단 사이 "\n\n"(prosemirror-view 기본) 대신 문단 하나 = 한 줄·빈 문단 = 빈 줄 하나(`toPlainLines`), 밖으로는 글자와 줄바꿈만(text/html 제외), 에디터끼리는 전용 형식(`application/x-builbook-slice+json`)으로 서식 유지(`features/platform-clipboard`, 에디터·스크리브닝). 평문 붙여넣기는 줄 하나 = 문단 하나·빈 줄 유지(`splitPlainLines`). TXT/MD 내보내기 본문도 같은 규칙(`plainBody`, 빈 줄 유지). 에디터 문단 사이 12px 간격 제거(다른 블록과의 간격은 유지). 분량·검색용 `extractPlainText`는 그대로 | shared/lib, features/{platform-clipboard,export-document}, widgets/{editor,scrivenings}, app/globals.css, e2e/line-breaks.spec.ts | 사용자 제보: 노벨피아에 붙이니 Enter 한 번이 두 줄. 문답 결정(밖으로는 글자+줄바꿈만, 빈 줄 한 개 유지, 화면 간격 없애기) |
 | 2026-12-23 | **붙여넣기 줄 간격 — e2e로 확인하고 고침**: ① e2e가 맥에서도 돌게 `Control` → `ControlOrMeta` ② 밖에서 붙이는 글은 HTML이 같이 와도 평문의 줄을 쓴다(`features/platform-clipboard` `handlePaste`) — VS Code·구글 문서에서 붙이면 빈 줄 하나가 두 개가 됐고, 웹 페이지의 `<p>`는 평문에 있던 빈 줄이 사라졌다 ③ 기호 자동 변환 끔(`enableInputRules`·`enablePasteRules` false, 에디터·스크리브닝) — `- `·`1. `·`> `·`# `·`---`·`***`·`**말**`이 서식으로 바뀌면서 붙는 글에서 기호가 빠졌다 ④ 독자 뷰가 빈 줄을 남기고 문단 사이를 띄우지 않는다(`toReaderLines`, 줄마다 div) — 골라서 복사하면 본문을 복사한 것과 같은 글 | features/{platform-clipboard,reader-preview}, widgets/{editor,scrivenings}, e2e/paste-platforms.spec.ts | 사용자 요청: "복붙했을 때 줄 간격 문제는 e2e로 개선". 문답 결정: 기호 자동 변환은 전부 끈다. 연재처의 실제 글쓰기 창은 로그인이 필요해 쓰지 않고, 입력창의 세 가지 꼴(textarea·div·p)을 만들어 "붙인 글 = 직접 친 글"을 본다 |
+| 2026-12-23 | **겹치는 기능 덜어내기**: 인물 관계도, 연표 패널, 점검 패널(고유명사 사전·표기 검사·문장 진단), 인물·설정 카드 템플릿, 영감 서랍(AI 발상·`@anthropic-ai/sdk` 포함), 코르크보드, 온디바이스 AI 하네스 문서를 뺌. 상단 바의 본문/카드/관계 전환 제거, 패널은 현황1·검색2·인스펙터3. 진행 상태 로직은 `entities/document/lib/status.ts`, 문서 종류는 `lib/kinds.ts`로 옮김. IndexedDB 스토어·레코드와 백업 호환은 유지 | views/workspace, widgets/{binder,editor,inspector,workspace-header}, features/backup-restore, entities/{document,project}, shared/db, .claude, _workspace, e2e | 작가 결정(문답): 설정은 작품에 이은 폴더의 지식 문서로 보고, 겹치는 기능을 덜어낸다 |
 | 2026-06-06 | **AI 문답 도메인 추가**: 에이전트 `ai-inference-engineer` + 스킬 `client-ai-inference` 신설, 오케스트레이터에 AI 빌드 흐름 추가 및 스택 drift(Postgres/Prisma→local-first) 정정 | ai-inference-engineer, client-ai-inference, webnovel-editor-orchestrator, CLAUDE.md | 사용자 요청: Transformers.js 온디바이스 AI 문답(사이드바, "기능 사용" 게이팅, postMessage 스트리밍). assignment(회사 코드)는 엣지케이스/개념만 참조, 구조 미복제 |

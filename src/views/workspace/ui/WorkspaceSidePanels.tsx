@@ -1,15 +1,11 @@
 "use client";
 
-// 작업실 우측 패널 모음(인스펙터·노트·타임라인·설정 점검·집필 현황·검색·영감·휴지통).
+// 작업실 우측 패널 모음(인스펙터·집필 현황·검색).
 // 모두 집중 모드에서는 숨고, 열림 여부는 헤더 칩과 같은 상태(openPanels)를 본다.
 
 import { Inspector } from "@widgets/inspector";
 import { SnapshotPanel } from "@widgets/snapshot-panel";
 import { StatsPanel } from "@widgets/stats-panel";
-import { TimelinePanel } from "@widgets/timeline-panel";
-import { ConsistencyPanel } from "@widgets/consistency-panel";
-import { IdeaPanel } from "@widgets/idea-panel";
-import { CharacterRelationsSummary } from "@widgets/relation-map";
 import { SearchPanel } from "@features/search-document";
 import type { DocumentNode } from "@entities/document";
 import { cn } from "@shared/ui";
@@ -55,8 +51,7 @@ export function WorkspaceSidePanels({
   onReplaceAll,
 }: WorkspaceSidePanelsProps) {
   const { selected, setSelectedId } = selection;
-  const { openPanels, inspectorTab, setInspectorTab, focusMode, setViewMode } =
-    panels;
+  const { openPanels, inspectorTab, setInspectorTab, focusMode } = panels;
   const { project } = projectApi;
 
   return (
@@ -114,15 +109,6 @@ export function WorkspaceSidePanels({
               deadline={project?.deadline}
               onOpenGoals={() => panels.setGoalsOpen(true)}
             />
-            {selected && selected.type === "DOC" && selected.kind === "character" && (
-              <CharacterRelationsSummary
-                projectId={projectId}
-                doc={selected}
-                documents={documents}
-                typeColors={project?.relationTypeColors}
-                onOpenRelations={() => setViewMode("relations")}
-              />
-            )}
             </div>
           )}
           {inspectorTab === "snapshots" && (
@@ -140,31 +126,6 @@ export function WorkspaceSidePanels({
               )}
             </div>
           )}
-        </aside>
-      )}
-
-      {/* 우: 타임라인(연표) — 사건 순서와 회차 연결 */}
-      {openPanels.timeline && !focusMode && (
-        <aside className={cn(SIDE_PANEL, "w-[320px]")}>
-          <TimelinePanel
-            projectId={projectId}
-            documents={documents}
-            onOpenDocument={(docId) => {
-              setSelectedId(docId);
-              setViewMode("editor");
-            }}
-          />
-        </aside>
-      )}
-
-      {/* 우: 설정 점검 — 고유명사 사전·표기 흔들림·문장 리듬 */}
-      {openPanels.check && !focusMode && (
-        <aside className={cn(SIDE_PANEL, "w-[320px]")}>
-          <ConsistencyPanel
-            projectId={projectId}
-            documents={documents}
-            selectedDoc={selected}
-          />
         </aside>
       )}
 
@@ -191,24 +152,6 @@ export function WorkspaceSidePanels({
             documents={documents}
             onSelect={onSearchSelect}
             onReplaceAll={onReplaceAll}
-          />
-        </aside>
-      )}
-
-      {/* 우: 영감 서랍 — 카드 뽑기·조합기(오프라인) / AI 발상(내 키) / 아이디어 메모 */}
-      {openPanels.ideas && !focusMode && (
-        <aside className={cn(SIDE_PANEL, "w-[340px]")}>
-          <IdeaPanel
-            projectId={projectId}
-            project={project}
-            documents={documents}
-            selectedDoc={selected}
-            onSaveGenre={projectApi.updateGenre}
-            onSaveAiModel={projectApi.updateAiModel}
-            onOpenDocument={(docId) => {
-              setSelectedId(docId);
-              setViewMode("editor");
-            }}
           />
         </aside>
       )}

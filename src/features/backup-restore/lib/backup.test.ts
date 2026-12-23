@@ -249,6 +249,63 @@ describe("planImport", () => {
   });
 });
 
+describe("없어진 기능의 레코드와 필드", () => {
+  // 연표·점검·영감·관계도가 있던 때의 백업 — 타입에는 없지만 파일에 든 그대로 옮겨져야 한다.
+  const oldProject = {
+    ...project("p1", "2026-10-01T00:00:00.000Z"),
+    genre: "muhyeop",
+    aiModel: "sonnet",
+    relationLayout: { c1: { x: 10, y: 20 } },
+    relationTypeColors: { 동맹: "green" },
+  };
+  const legacy = (id: string, projectId = "p1") => ({
+    id,
+    projectId,
+    text: "원래 내용",
+    nested: { a: [1, 2] },
+    createdAt: "2026-09-20T00:00:00.000Z",
+    updatedAt: "2026-09-20T00:00:00.000Z",
+  });
+  const oldText = JSON.stringify({
+    format: BACKUP_FORMAT,
+    version: 1,
+    exportedAt: "2026-10-01T00:00:00.000Z",
+    dbVersion: 8,
+    data: {
+      projects: [oldProject],
+      events: [legacy("e1")],
+      terms: [legacy("t1")],
+      ideas: [legacy("i1"), legacy("i2", "없는작품")],
+      relations: [legacy("r1")],
+    },
+  });
+
+  for (const mode of ["merge", "replace"] as const) {
+    it(`${mode}: 레코드가 같은 스토어로, 작품의 모르는 필드까지 그대로 복원된다`, () => {
+      const parsed = parseBackup(oldText);
+      if (!parsed.ok) throw new Error(parsed.error);
+      const { data, summary } = planImport(emptyBackupData(), parsed.file.data, mode);
+      expect(data.projects).toEqual([oldProject]);
+      expect(data.events).toEqual([legacy("e1")]);
+      expect(data.terms).toEqual([legacy("t1")]);
+      expect(data.ideas).toEqual([legacy("i1")]); // 작품이 없는 것만 빠진다
+      expect(data.relations).toEqual([legacy("r1")]);
+      expect(describeSummary(summary)).toMatch(/예전 기록 \d개 추가$/);
+    });
+  }
+
+  it("다시 내보내도 빠지지 않는다", () => {
+    const parsed = parseBackup(oldText);
+    if (!parsed.ok) throw new Error(parsed.error);
+    const again = parseBackup(
+      serializeBackup(buildBackup(parsed.file.data, { exportedAt: "2026-12-23T00:00:00.000Z", dbVersion: 8 })),
+    );
+    if (!again.ok) throw new Error(again.error);
+    expect(again.file.data).toEqual(parsed.file.data);
+    expect(again.file.counts).toMatchObject({ events: 1, terms: 1, ideas: 2, relations: 1 });
+  });
+});
+
 describe("backupStatus", () => {
   const now = new Date("2026-07-29T00:00:00.000Z");
 

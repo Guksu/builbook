@@ -12,10 +12,8 @@ import {
 } from "@shared/db";
 import { deleteSnapshotsForDocuments } from "@entities/snapshot";
 import { recordWriting } from "@entities/writing-log";
-import { deleteRelationsForDocuments } from "@entities/relation";
 import type { TextMeasure } from "@shared/lib";
 import type { DocumentNode, DocType } from "../model/types";
-import type { DocumentKind } from "../lib/templates";
 import {
   collectSubtreeIds,
   selectActiveDocuments,
@@ -83,10 +81,6 @@ export function useDocuments(projectId: string) {
       title: string;
       type?: DocType;
       parentId?: string | null;
-      /** 템플릿 본문(인물·설정 카드). 없으면 빈 문단. */
-      content?: unknown;
-      /** 문서 종류 — 회차(기본)는 저장하지 않는다(옛 레코드와 같은 모양 유지). */
-      kind?: DocumentKind;
     }) {
       const title = input.title.trim();
       if (!title) return null; // 공백 제목 방어
@@ -109,8 +103,7 @@ export function useDocuments(projectId: string) {
         type,
         title,
         order,
-        content: type === "DOC" ? (input.content ?? EMPTY_DOC) : null,
-        ...(type === "DOC" && input.kind && input.kind !== "episode" ? { kind: input.kind } : {}),
+        content: type === "DOC" ? EMPTY_DOC : null,
         synopsis: null,
         wordCount: 0,
         charCount: 0,
@@ -139,7 +132,7 @@ export function useDocuments(projectId: string) {
       await mutate();
     },
 
-    // 진행 상태 설정(초고/퇴고/완료). 코르크보드 상태 칩이 호출한다.
+    // 진행 상태 설정(초고/퇴고/완료). 인스펙터와 Alt+S가 호출한다.
     async updateStatus(id: string, status: string) {
       const doc = await dbGet<DocumentNode>(STORES.documents, id);
       if (!doc) return;
@@ -252,8 +245,6 @@ export function useDocuments(projectId: string) {
       await dbBulkDelete(STORES.documents, subtree);
       // 딸린 스냅샷도 함께 정리 — 고아 스냅샷 누적 방지(하드 삭제 로직이 여기로 이동).
       await deleteSnapshotsForDocuments(subtree);
-      // 인물 카드였다면 관계도의 선도 함께 정리.
-      await deleteRelationsForDocuments(projectId, subtree);
       await mutate();
     },
 

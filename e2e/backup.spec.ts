@@ -86,3 +86,83 @@ test("builbook 백업이 아닌 파일은 거부한다", async ({ page }) => {
   await expect(dialog.getByText("builbook 백업 파일이 아니에요.")).toBeVisible();
   await expect(dialog.getByRole("button", { name: "복원 실행" })).toHaveCount(0);
 });
+
+// 연표·점검·영감·관계도가 있던 때의 백업(2026-12에 뺀 기능). 화면은 없어도 기록은 잃지 않아야 한다.
+const LEGACY_STORES = ["events", "terms", "ideas", "relations"] as const;
+
+function readStores(page: Page, names: readonly string[]) {
+  return page.evaluate(
+    (stores) =>
+      new Promise<Record<string, unknown[]>>((resolve, reject) => {
+        const req = indexedDB.open("builbook");
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const db = req.result;
+          const tx = db.transaction(stores, "readonly");
+          const out: Record<string, unknown[]> = {};
+          for (const name of stores) {
+            const all = tx.objectStore(name).getAll();
+            all.onsuccess = () => (out[name] = all.result);
+          }
+          tx.oncomplete = () => {
+            db.close();
+            resolve(out);
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    [...names],
+  );
+}
+
+test("뺀 기능의 기록이 든 옛 백업: 그대로 복원되고, 고쳐 써도 남고, 다시 백업되며, 작품을 지우면 함께 지워진다", async ({ page }) => {
+  const ts = "2026-10-01T00:00:00.000Z";
+  const project = {
+    id: "p-old",
+    title: "옛 작품",
+    description: null,
+    genre: "muhyeop",
+    aiModel: "sonnet",
+    relationLayout: { "d-old": { x: 10, y: 20 } },
+    relationTypeColors: { 동맹: "green" },
+    createdAt: ts,
+    updatedAt: ts,
+  };
+  const record = (id: string) => ({ id, projectId: "p-old", text: `${id} 내용`, extra: { a: [1, 2] }, createdAt: ts, updatedAt: ts });
+  const legacy = Object.fromEntries(LEGACY_STORES.map((s) => [s, [record(`${s}-1`)]]));
+
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "백업", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "백업 · 복원" });
+  await dialog.getByLabel("백업 파일 선택").setInputFiles({
+    name: "old-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({ format: "builbook-backup", version: 1, exportedAt: ts, dbVersion: 8, data: { projects: [project], ...legacy } }),
+      "utf8",
+    ),
+  });
+  await dialog.getByRole("button", { name: "복원 실행" }).click();
+  await expect(page.getByRole("heading", { name: "옛 작품" })).toBeVisible();
+  expect(await readStores(page, ["projects", ...LEGACY_STORES])).toEqual({ projects: [project], ...legacy });
+
+  // 제목을 고쳐 저장해도 모르는 필드가 남는다
+  if (await dialog.isVisible()) await dialog.getByRole("button", { name: "닫기" }).click();
+  await page.getByRole("heading", { name: "옛 작품" }).hover();
+  await page.getByRole("button", { name: "작품 제목 바꾸기" }).click();
+  await page.getByLabel("작품 제목", { exact: true }).fill("고친 작품");
+  await page.getByLabel("작품 제목", { exact: true }).press("Enter");
+  await expect(page.getByRole("heading", { name: "고친 작품" })).toBeVisible();
+
+  const again = JSON.parse(await exportBackup(page));
+  expect(again.data.projects[0]).toEqual({ ...project, title: "고친 작품", updatedAt: expect.any(String) });
+  for (const s of LEGACY_STORES) expect(again.data[s]).toEqual(legacy[s]);
+  await page.getByRole("button", { name: "닫기" }).click();
+
+  // 작품 삭제 → 딸린 기록도 비워진다
+  await page.getByRole("heading", { name: "고친 작품" }).hover();
+  await page.getByRole("button", { name: /삭제/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "삭제" }).click();
+  await expect(page.getByText("아직 작품이 없어요")).toBeVisible();
+  expect(await readStores(page, LEGACY_STORES)).toEqual(Object.fromEntries(LEGACY_STORES.map((s) => [s, []])));
+});

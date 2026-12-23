@@ -6,10 +6,10 @@ const DB_NAME = "builbook";
 // v2: snapshots 스토어 추가(문서 버전 히스토리).
 // v3: notes 스토어 추가(캐릭터·설정 리서치 노트). 업그레이드 콜백은 기존 스토어를 건드리지 않는다.
 // v4: writingLogs 스토어 추가(일별 집필량·연속 집필일).
-// v5: events 스토어 추가(타임라인 사건).
-// v6: terms 스토어 추가(고유명사 사전).
-// v7: ideas 스토어 추가(영감 서랍 — 카드·조합·AI 답·메모).
-// v8: relations 스토어 추가(인물 관계도의 관계선).
+// v5: events 스토어 추가(타임라인 사건). 연표 패널은 2026-12에 뺐고 스토어와 레코드는 남긴다.
+// v6: terms 스토어 추가(고유명사 사전). 점검 패널은 2026-12에 뺐고 스토어와 레코드는 남긴다.
+// v7: ideas 스토어 추가(영감 서랍 — 카드·조합·AI 답·메모). 영감 서랍은 2026-12에 뺐고 스토어와 레코드는 남긴다.
+// v8: relations 스토어 추가(인물 관계도의 관계선). 관계도는 2026-12에 뺐고 스토어와 레코드는 남긴다.
 // 백업 파일에 기록해 진단에 쓴다(복원 로직은 버전이 아니라 레코드 형태만 본다).
 export const DB_VERSION = 8;
 
@@ -120,6 +120,15 @@ export async function dbBulkDelete(store: StoreName, ids: string[]): Promise<voi
   const db = await getDB();
   const tx = db.transaction(store, "readwrite");
   await Promise.all([...ids.map((id) => tx.store.delete(id)), tx.done]);
+}
+
+// 작품에 딸린 레코드를 스토어 이름만으로 지운다(by-project 인덱스가 있는 스토어).
+// 화면과 엔티티가 없어진 스토어도 작품을 지울 때 레코드가 남지 않게 한다.
+export async function dbDeleteAllByProject(store: StoreName, projectId: string): Promise<void> {
+  const db = await getDB();
+  const tx = db.transaction(store, "readwrite");
+  const keys = await tx.store.index("by-project").getAllKeys(projectId);
+  await Promise.all([...keys.map((key) => tx.store.delete(key)), tx.done]);
 }
 
 // 스토어 하나를 통째로 비우고 주어진 레코드로 교체한다(백업 '전체 교체' 복원 전용).

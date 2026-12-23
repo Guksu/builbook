@@ -30,11 +30,11 @@ test("상단 바에서 목표 창을 열어 네 가지 목표를 정하면 목�
   await expect(page.getByRole("button", { name: /^목표 진행: 작품 0%, 오늘 0%/ })).toBeVisible();
 
   // 현황 패널: 입력칸 대신 목표 표시 + 링크
-  await page.keyboard.press("ControlOrMeta+Shift+Digit2");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit1");
   await expect(page.getByText("회차 목표 5,000자")).toBeVisible();
   await expect(page.getByRole("progressbar", { name: "오늘 목표 진행률" })).toBeVisible();
   await expect(page.getByLabel("하루 목표 분량")).toHaveCount(0);
-  await page.keyboard.press("ControlOrMeta+Shift+Digit2");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit1");
 
   // 인스펙터: 요약만 보이고, "목표 바꾸기"로 같은 창이 정한 값 그대로 열린다
   await page.getByRole("button", { name: "인스펙터", exact: true }).click();

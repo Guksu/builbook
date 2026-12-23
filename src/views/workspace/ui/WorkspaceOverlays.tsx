@@ -79,10 +79,7 @@ export function WorkspaceOverlays({
         open={quickOpen}
         documents={documents}
         onClose={() => setQuickOpen(false)}
-        onPick={(d) => {
-          setSelectedId(d.id);
-          panels.setViewMode("editor");
-        }}
+        onPick={(d) => setSelectedId(d.id)}
       />
     </>
   );
