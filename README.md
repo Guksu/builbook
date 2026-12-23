@@ -95,4 +95,4 @@ IndexedDB (shared/db)  ←→  entities 훅 (SWR)  ←→  views/widgets
 
 ## 범위
 
-로그인·서버 동기화는 만들지 않습니다(로컬 우선 원칙). 온디바이스 AI 문답은 실용성 부족으로 제거했습니다(2026-09). 변경 이력은 `CLAUDE.md`, 상세 기록은 `docs/worklogs/`를 보세요.
+로그인·서버 동기화는 만들지 않습니다(로컬 우선 원칙). 변경 이력은 `CLAUDE.md`, 상세 기록은 `docs/worklogs/`를 보세요.

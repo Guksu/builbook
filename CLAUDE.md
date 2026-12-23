@@ -6,11 +6,9 @@
 
 **MVP-1 범위:** 문서 트리 + 에디터 + 자동저장 (Project·Document, 로컬). 로그인/User·Character·Snapshot 없음. 데이터 계층은 `src/shared/db`(idb) + entities 훅(SWR).
 
-**AI 문답: 제거됨(2026-09-15).** 온디바이스 Transformers.js 문답은 사용자 테스트에서 실용성 부족(0.6B 모델 한국어 품질, 919MB 다운로드, 원고를 못 보는 구조)으로 제거했다. 규칙 기반 도구(표기 흔들림 검사·문장 진단)는 유지.
-
 **AI 발상: 재도입(2026-09-17, 영감 서랍 2층).** 작가 본인의 Anthropic API 키로 브라우저에서 `@anthropic-ai/sdk`를 직접 호출한다(`dangerouslyAllowBrowser`, 서버 없음 유지). 키는 기본 세션 메모리(선택 시 localStorage), 백업·IndexedDB에는 넣지 않는다. 요청마다 보낼 내용을 미리 보여 주고 동의를 받으며, 결과는 메모로만 저장한다(본문 자동 삽입 없음). 코드: `src/shared/ai-client`, `src/features/idea-ai`.
 
-> 참고: 백엔드 하네스 에이전트/스킬(backend-engineer·data-modeler, nextjs-api·prisma-data-model)과 오케스트레이터 Phase 3, 그리고 **AI 하네스(ai-inference-engineer·client-ai-inference, 오케스트레이터 "AI 문답 기능 빌드")**는 현재 **휴면**(미사용). 추후 동기화/서버·AI 재도입 시 재가동.
+> 참고: 백엔드 하네스 에이전트/스킬(backend-engineer·data-modeler, nextjs-api·prisma-data-model)과 오케스트레이터 Phase 3은 현재 **휴면**(미사용). 추후 동기화/서버 도입 시 재가동.
 
 **프론트 컨벤션:** Feature-Sliced Design(FSD). Next `app/`은 라우팅 전용 얇은 래퍼, 화면 로직은 `src/`(views·widgets·features·entities·shared). 별칭 `@views @widgets @features @entities @shared @app`. 서버 인프라(`lib/`·`app/api`·`middleware`)는 FSD 밖.
 
