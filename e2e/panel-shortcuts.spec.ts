@@ -54,7 +54,7 @@ test("패널 메뉴의 이름이 잘리지 않고, 단축키 표기는 이름 �
   await expect(page.getByRole("menuitemcheckbox", { name: "휴지통" })).toHaveCount(0);
 });
 
-test("본문에 커서가 있어도 Ctrl+Shift+7·8은 문단을 목록으로 바꾸지 않는다('- ' 입력은 그대로)", async ({ page }) => {
+test("본문에 커서가 있어도 Ctrl+Shift+7·8은 문단을 목록으로 바꾸지 않는다('- '를 쳐도 글자 그대로)", async ({ page }) => {
   await createProjectAndOpen(page);
   const editor = page.locator("main .prose-editor");
   await editor.click();
@@ -70,6 +70,8 @@ test("본문에 커서가 있어도 Ctrl+Shift+7·8은 문단을 목록으로 �
 
   await page.keyboard.press("End");
   await page.keyboard.press("Enter");
+  // 줄 앞에 '- '를 쳐도 목록이 되지 않는다(기호 자동 변환 끔, 2026-12).
   await page.keyboard.type("- 항목");
-  await expect(editor.locator("ul li")).toHaveText("항목");
+  await expect(editor.locator("ul, ol")).toHaveCount(0);
+  await expect(editor.locator("p").nth(1)).toHaveText("- 항목");
 });
