@@ -8,7 +8,8 @@ import { cn, ContextMenu, useModLabel } from "@shared/ui";
 export type WorkspacePanelKey =
   | "stats"
   | "search"
-  | "inspector";
+  | "inspector"
+  | "reference";
 
 // 헤더에 칩 7개를 늘어놓으면 눈이 갈 곳이 없다(사용자 피드백). 자주 쓰는 인스펙터만 남기고
 // 나머지 패널은 "패널" 메뉴 하나로, 일회성 동작은 "더 보기" 메뉴로 모은다.
@@ -83,6 +84,12 @@ export function WorkspaceHeader({
             onSelect: () => onTogglePanel(p.key),
           })),
           {
+            label: "참고",
+            checked: openPanels.reference,
+            checkbox: true,
+            onSelect: () => onTogglePanel("reference"),
+          },
+          {
             label: "인스펙터",
             checked: openPanels.inspector,
             checkbox: true,
@@ -152,6 +159,14 @@ export function WorkspaceHeader({
           )}
           <IconCaret />
         </button>
+        {/* 참고 — 작품에 이은 폴더의 설정 문서·그림·지도. 단축키 번호는 인스펙터 다음이다. */}
+        <PanelChip
+          label="참고"
+          hint={shortcutHint(PANEL_MENU.length + 2)}
+          active={openPanels.reference}
+          onClick={() => onTogglePanel("reference")}
+          className="max-md:hidden"
+        />
         <PanelChip
           label="인스펙터"
           hint={shortcutHint(PANEL_MENU.length + 1)}

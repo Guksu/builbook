@@ -3,14 +3,17 @@
 // 작업실 화면 조립 — 상태·로직은 model/ 훅에, 그리기는 ui/ 컴포넌트에 있다.
 // 여기서는 그 둘을 엮어 헤더 · 바인더 · 본문 · 우측 패널 · 오버레이 배치만 한다.
 
+import { useEffect } from "react";
 import { useParams } from "next/navigation";
 import { WorkspaceHeader, GoalBar } from "@widgets/workspace-header";
 import { useCountUnit } from "@features/count-unit";
 import { useTabGuard } from "@features/tab-guard";
 import { useNotesMigration } from "@features/notes-to-cards";
+import { useReferenceFolder, useManuscriptMirror } from "@features/reference-folder";
 import { useDocuments } from "@entities/document";
 import { useProject } from "@entities/project";
 import { formatCount, pickCount } from "@shared/lib";
+import { useToast } from "@shared/ui";
 import { useWorkspaceSelection } from "../model/useWorkspaceSelection";
 import { useWorkspacePanels } from "../model/useWorkspacePanels";
 import { useDocumentActions } from "../model/useDocumentActions";
@@ -41,6 +44,21 @@ export function WorkspacePage() {
 
   const panels = useWorkspacePanels(id);
   const { openPanels, panelSetters, focusMode } = panels;
+
+  // 작품에 이은 컴퓨터 폴더 — 참고 패널이 읽고, 켜 두면 저장할 때 원고를 그 폴더의 md로도 쓴다.
+  const folder = useReferenceFolder(id);
+  const mirror = useManuscriptMirror({ projectId: id, folder, documents, loaded: !isLoading && !error });
+  // 원고 쓰기가 켜져 있는데 브라우저가 다시 허락을 받으라고 하면(브라우저를 다시 연 뒤) 알린다 —
+  // 참고 패널을 닫아 두면 멈춘 줄 모르고 쓰게 된다.
+  const { toast } = useToast();
+  const { grant } = folder;
+  useEffect(() => {
+    if (!mirror.paused) return;
+    toast("원고를 폴더에도 쓰려면 허락이 필요해요.", "warning", {
+      label: "허락하기",
+      onClick: () => void grant(),
+    });
+  }, [mirror.paused, toast, grant]);
 
   const {
     reloadToken,
@@ -155,6 +173,8 @@ export function WorkspacePage() {
           onRestored={handleRestored}
           onSearchSelect={search.openResult}
           onReplaceAll={search.replaceAll}
+          folder={folder}
+          mirror={mirror}
         />
       </div>
 

@@ -24,6 +24,7 @@ function rows(mod: ModLabel): { keys: string; what: string }[] {
     { keys: "Alt+S", what: "진행 상태 바꾸기 (초고 → 퇴고 → 완료)" },
     { keys: `${mod}+Shift+1~2`, what: "패널 열고 닫기 (현황·검색)" },
     { keys: `${mod}+Shift+3`, what: "인스펙터 열고 닫기" },
+    { keys: `${mod}+Shift+4`, what: "참고 패널 열고 닫기 (이은 폴더의 설정 문서)" },
     { keys: "# + 공백", what: "제목 줄로 바꾸기" },
     { keys: "> + 공백", what: "인용 줄로 바꾸기" },
   ];

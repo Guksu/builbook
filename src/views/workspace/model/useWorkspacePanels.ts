@@ -9,22 +9,25 @@ import type { Dispatch, SetStateAction } from "react";
 import type { WorkspacePanelKey } from "@widgets/workspace-header";
 import { usePersistedState } from "@shared/ui";
 
-/** 패널 순서 = 단축키 번호(Ctrl/⌘+Shift+1~3)와 헤더 메뉴 순서. */
+/** 패널 순서 = 단축키 번호(Ctrl/⌘+Shift+1~4)와 헤더 메뉴 순서. 새 패널은 끝에 더한다(번호가 밀리지 않게). */
 export const PANEL_KEYS: readonly WorkspacePanelKey[] = [
   "stats",
   "search",
   "inspector",
+  "reference",
 ];
 const CLOSED_PANELS = Object.fromEntries(PANEL_KEYS.map((k) => [k, false])) as Record<
   WorkspacePanelKey,
   boolean
 >;
-function isOpenPanels(v: unknown): v is Record<WorkspacePanelKey, boolean> {
-  return (
-    !!v &&
-    typeof v === "object" &&
-    PANEL_KEYS.every((k) => typeof (v as Record<string, unknown>)[k] === "boolean")
-  );
+// 저장된 값에 나중에 생긴 패널의 키가 없을 수 있다 — 있는 키만 boolean인지 보고, 없는 키는 닫힘으로 채운다.
+// (키가 빠졌다고 값을 버리면 패널을 더할 때마다 열어 둔 패널이 한 번씩 닫힌다.)
+function isOpenPanels(v: unknown): v is Partial<Record<WorkspacePanelKey, boolean>> {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+  return PANEL_KEYS.every((k) => {
+    const value = (v as Record<string, unknown>)[k];
+    return value === undefined || typeof value === "boolean";
+  });
 }
 export type InspectorTab = "info" | "snapshots";
 
@@ -53,11 +56,12 @@ export function useWorkspacePanels(projectId: string): WorkspacePanels {
   const [exportOpen, setExportOpen] = useState(false);
   const [goalsOpen, setGoalsOpen] = useState(false);
   // 열린 패널은 작품별로 기억한다 — 어제 열어 둔 현황·인스펙터가 오늘 들어와도 그대로.
-  const [openPanels, setOpenPanels] = usePersistedState<Record<WorkspacePanelKey, boolean>>(
+  const [storedPanels, setOpenPanels] = usePersistedState<Partial<Record<WorkspacePanelKey, boolean>>>(
     `builbook:open-panels:${projectId}`,
     CLOSED_PANELS,
     isOpenPanels,
   );
+  const openPanels = useMemo(() => ({ ...CLOSED_PANELS, ...storedPanels }), [storedPanels]);
   // 스냅샷/증분 갱신 — usePersistedState의 setter는 값만 받으므로 함수형 갱신을 여기서 풀어 준다.
   const openRef = useRef(openPanels);
   openRef.current = openPanels;

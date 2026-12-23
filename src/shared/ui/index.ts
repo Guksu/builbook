@@ -24,5 +24,6 @@ export {
   type ContextMenuItem,
 } from "./ContextMenu";
 export { ToastProvider, useToast, type ToastAction } from "./Toast";
+export { ResizeHandle, type ResizeHandleProps } from "./ResizeHandle";
 export { usePersistedState } from "./usePersistedState";
 export { useModLabel, detectIsMac, type ModLabel } from "./useModLabel";

@@ -234,3 +234,133 @@
   box-shadow: 0 0 0 1px var(--color-primary);
 }
 
+
+/* 참고 패널에서 읽는 설정 문서(md) — 좁은 패널에 맞춘 읽기용 글 모양. */
+.reference-doc {
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+  /* 패널을 넓혀도 글 줄이 너무 길어지지 않게 한다. */
+  max-width: 720px;
+}
+.reference-doc > * + * {
+  margin-top: 0.75em;
+}
+.reference-doc h1,
+.reference-doc h2,
+.reference-doc h3,
+.reference-doc h4 {
+  font-weight: 700;
+  line-height: 1.35;
+  margin-top: 1.5em;
+}
+.reference-doc > :first-child {
+  margin-top: 0;
+}
+.reference-doc h1 {
+  font-size: 1.25rem;
+}
+.reference-doc h2 {
+  font-size: 1.0625rem;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--color-border);
+}
+.reference-doc h3 {
+  font-size: 0.9375rem;
+}
+.reference-doc h4 {
+  font-size: 0.875rem;
+  color: var(--color-fg-weak);
+}
+.reference-doc ul,
+.reference-doc ol {
+  padding-left: 1.4em;
+}
+.reference-doc ul {
+  list-style: disc;
+}
+.reference-doc ol {
+  list-style: decimal;
+}
+.reference-doc li + li,
+.reference-doc li > ul,
+.reference-doc li > ol {
+  margin-top: 0.25em;
+}
+.reference-doc blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--color-border-strong);
+  color: var(--color-fg-weak);
+}
+.reference-doc hr {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin: 1.5em 0;
+}
+.reference-doc code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+.reference-doc pre {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+.reference-doc pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.reference-doc .reference-table {
+  overflow-x: auto;
+}
+.reference-doc table {
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  min-width: 100%;
+}
+.reference-doc th,
+.reference-doc td {
+  border: 1px solid var(--color-border);
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.reference-doc th {
+  background: var(--color-bg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.reference-doc a,
+.reference-doc .reference-link {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.reference-doc .reference-link {
+  font: inherit;
+  text-align: left;
+}
+.reference-doc code.reference-link {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+}
+.reference-doc a:focus-visible,
+.reference-doc .reference-link:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.reference-doc img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
