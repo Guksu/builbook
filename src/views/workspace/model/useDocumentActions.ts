@@ -6,7 +6,7 @@
 import { useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { planReorder, planMoveToParent } from "@features/reorder-document";
-import type { DocumentKind, DocumentNode } from "@entities/document";
+import type { DocumentNode } from "@entities/document";
 import { useToast } from "@shared/ui";
 import type { DocumentsApi } from "./types";
 
@@ -35,8 +35,6 @@ export function useDocumentActions({
     title: string;
     type: "FOLDER" | "DOC";
     parentId: string | null;
-    content?: unknown;
-    kind?: DocumentKind;
   }) {
     // 바인더가 생성된 문서를 곧바로 인라인 이름 편집으로 열기 때문에 결과를 돌려준다.
     try {

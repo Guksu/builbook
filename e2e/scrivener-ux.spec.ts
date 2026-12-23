@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// 스크리브너 참고 개선 — 빠른 열기 / 목표 바·마감일 / 문서 템플릿.
+// 스크리브너 참고 개선 — 빠른 열기 / 목표 바·마감일.
 
 async function createProjectAndOpen(page: Page, title = "스크리브너 테스트") {
   await page.goto("/dashboard");
@@ -54,26 +54,4 @@ test("작품 목표와 마감일을 넣으면 헤더에 목표 바와 하루 분
   await page.getByLabel("마감일").fill(key);
   await expect(page.getByLabel("마감 페이스")).toHaveText("10일 남음 · 하루 100자씩");
   await expect(page.getByRole("button", { name: /마감까지 10일 · 하루 100자/ })).toBeVisible();
-});
-
-test("인물 카드 템플릿으로 문서를 만들면 틀이 채워지고 회차 분량표에는 안 잡힌다", async ({ page }) => {
-  await createProjectAndOpen(page);
-  await page.getByRole("button", { name: "카드 템플릿" }).click();
-  await page.getByRole("menuitem", { name: "새 인물 카드" }).click();
-  await expect(nameInput(page)).toHaveValue("새 인물");
-  await nameInput(page).fill("주인공 카드");
-  await nameInput(page).press("Enter");
-  await expect(nameInput(page)).toHaveCount(0);
-
-  // 본문에 템플릿 제목들이 들어 있다
-  const editor = page.locator("main .prose-editor");
-  await expect(editor).toContainText("나이·외모");
-  await expect(editor).toContainText("원하는 것");
-  // 바인더에 '인물 카드' 종류 표시
-  await expect(page.getByRole("treeitem", { name: "주인공 카드" })).toContainText("인물 카드");
-
-  // 회차 분량표에는 회차(1화)만
-  await page.getByRole("button", { name: "패널", exact: true }).click();
-  await page.getByRole("menuitemcheckbox", { name: "현황" }).click();
-  await expect(page.getByRole("list", { name: "회차 분량 목록" }).getByRole("button")).toHaveCount(1);
 });

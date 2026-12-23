@@ -1,5 +1,5 @@
 // Document(바인더 노드) 엔티티 모델. API 계약(_workspace/03)과 1:1 일치.
-import type { DocumentKind } from "../lib/templates";
+import type { DocumentKind } from "../lib/kinds";
 
 export type DocType = "FOLDER" | "DOC";
 

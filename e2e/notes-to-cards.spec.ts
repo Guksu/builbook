@@ -76,6 +76,22 @@ test("옛 리서치 노트는 작업실을 열 때 '리서치 노트' 폴더의 
   expect(await countNotes(page)).toBe(2);
 });
 
+test("카드는 바인더에 종류가 표시되고, 회차 분량표에는 잡히지 않으며, 새로 만드는 메뉴는 없다", async ({ page }) => {
+  const projectId = await createProjectAndOpen(page);
+  await seedNotes(page, projectId);
+  await page.reload();
+  await expect(tree(page).getByRole("treeitem", { name: "강서준" })).toContainText("인물 카드");
+  await expect(tree(page).getByRole("treeitem", { name: "북방 성채" })).toContainText("설정 카드");
+
+  await page.getByRole("button", { name: "패널", exact: true }).click();
+  await page.getByRole("menuitemcheckbox", { name: "현황" }).click();
+  await expect(page.getByRole("list", { name: "회차 분량 목록" }).getByRole("button")).toHaveCount(1); // 1화만
+
+  await tree(page).getByRole("treeitem", { name: "강서준" }).click({ button: "right" });
+  await expect(page.getByRole("menuitem", { name: "새 문서" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /카드/ })).toHaveCount(0);
+});
+
 test("패널 메뉴에 리서치가 없고, 노트가 없는 작품에는 폴더가 생기지 않는다", async ({ page }) => {
   await createProjectAndOpen(page);
   await page.getByRole("button", { name: "패널", exact: true }).click();

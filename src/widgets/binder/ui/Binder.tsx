@@ -9,14 +9,7 @@ import {
   type ContextMenuItem,
 } from "@shared/ui";
 import type { DocumentNode } from "@entities/document";
-import {
-  DOCUMENT_KINDS,
-  buildTemplateContent,
-  defaultTitleForKind,
-  kindLabel,
-  nextFolderTitle,
-  type DocumentKind,
-} from "@entities/document";
+import { kindLabel, nextEpisodeTitle, nextFolderTitle } from "@entities/document";
 import {
   LABEL_COLOR_CLASS,
   findLabel,
@@ -49,7 +42,6 @@ import {
   FolderPlusIcon,
   MoreIcon,
   SortIcon,
-  TemplateIcon,
 } from "./icons";
 
 /*
@@ -69,8 +61,6 @@ interface BinderProps {
     title: string;
     type: "FOLDER" | "DOC";
     parentId: string | null;
-    content?: unknown;
-    kind?: DocumentKind;
   }) => Promise<DocumentNode | null>;
   onRename: (id: string, title: string) => void;
   onDelete: (id: string) => void;
@@ -96,7 +86,6 @@ type MenuState =
   | { kind: "node"; x: number; y: number; node: DocumentNode }
   | { kind: "empty"; x: number; y: number }
   | { kind: "sort"; x: number; y: number }
-  | { kind: "template"; x: number; y: number }
   | { kind: "filter"; x: number; y: number }
   | null;
 
@@ -262,18 +251,12 @@ export function Binder({
   );
 
   const create = useCallback(
-    async (type: "FOLDER" | "DOC", anchorId: string | null, kind: DocumentKind = "episode") => {
+    async (type: "FOLDER" | "DOC", anchorId: string | null) => {
       const parentId = parentForAnchor(anchorId);
       const siblings = documents.filter((d) => d.parentId === parentId);
-      const title =
-        type === "DOC" ? defaultTitleForKind(kind, siblings) : nextFolderTitle(siblings);
+      const title = type === "DOC" ? nextEpisodeTitle(siblings) : nextFolderTitle(siblings);
       if (parentId) expand(parentId); // 접힌 폴더 안에 만들면 안 보이니 펼쳐 준다
-      const created = await onCreate({
-        title,
-        type,
-        parentId,
-        ...(type === "DOC" ? { content: buildTemplateContent(kind), kind } : {}),
-      });
+      const created = await onCreate({ title, type, parentId });
       if (created) {
         setActiveId(created.id);
         setEditingId(created.id); // 기본 이름이 선택된 채로 바로 고쳐 쓸 수 있게
@@ -290,16 +273,6 @@ export function Binder({
       if (next && next !== node.title) onRename(node.id, next);
     },
     [onRename],
-  );
-
-  // 회차가 아닌 템플릿(인물·설정 카드) 메뉴 항목 — 노드 메뉴·빈 영역 메뉴·상단 템플릿 버튼이 공유.
-  const templateItems = useCallback(
-    (anchorId: string | null): ContextMenuItem[] =>
-      DOCUMENT_KINDS.filter((k) => k.value !== "episode").map((k) => ({
-        label: `새 ${k.label}`,
-        onSelect: () => void create("DOC", anchorId, k.value),
-      })),
-    [create],
   );
 
   /** 다중 선택 위에서 연 메뉴 — 묶음에 통하는 동작만 남긴다(이름 변경 같은 건 한 개 전용). */
@@ -343,7 +316,6 @@ export function Binder({
       const items: ContextMenuItem[] = [
         { label: "새 문서", onSelect: () => void create("DOC", node.id) },
         { label: "새 폴더", onSelect: () => void create("FOLDER", node.id) },
-        ...templateItems(node.id),
         { label: "이름 변경", onSelect: () => setEditingId(node.id) },
       ];
       // 폴더 안에 든 항목은 밖으로 꺼낼 길이 있어야 한다(드래그만으로는 최상위에 폴더뿐일 때 못 나간다).
@@ -372,7 +344,6 @@ export function Binder({
       multiMenuItems,
       onMoveToParent,
       selectedIds,
-      templateItems,
     ],
   );
 
@@ -458,16 +429,6 @@ export function Binder({
             onClick={() => void create("FOLDER", cursorId)}
           >
             <FolderPlusIcon />
-          </IconButton>
-          <IconButton
-            label="카드 템플릿"
-            hasPopup
-            onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              setMenu({ kind: "template", x: r.left, y: r.bottom + 4 });
-            }}
-          >
-            <TemplateIcon />
           </IconButton>
           <IconButton
             label="라벨 필터"
@@ -801,17 +762,7 @@ export function Binder({
           items={[
             { label: "새 문서", onSelect: () => void create("DOC", null) },
             { label: "새 폴더", onSelect: () => void create("FOLDER", null) },
-            ...templateItems(null),
           ]}
-          onClose={() => setMenu(null)}
-        />
-      )}
-      {menu?.kind === "template" && (
-        <ContextMenu
-          x={menu.x}
-          y={menu.y}
-          label="템플릿 메뉴"
-          items={templateItems(cursorId)}
           onClose={() => setMenu(null)}
         />
       )}

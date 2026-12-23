@@ -5,7 +5,7 @@
 
 import { Binder } from "@widgets/binder";
 import { TrashSection } from "@features/trash-document";
-import type { DocumentKind, DocumentNode } from "@entities/document";
+import type { DocumentNode } from "@entities/document";
 import { cn, useToast } from "@shared/ui";
 import type { DocumentsApi, ProjectApi } from "../model/types";
 import type { WorkspacePanels } from "../model/useWorkspacePanels";
@@ -22,8 +22,6 @@ interface WorkspaceBinderPaneProps {
     title: string;
     type: "FOLDER" | "DOC";
     parentId: string | null;
-    content?: unknown;
-    kind?: DocumentKind;
   }) => Promise<DocumentNode | null>;
   onMove: (dragId: string, targetId: string, mode: "into" | "before") => void | Promise<void>;
   onMoveToParent: (docId: string, parentId: string | null) => void | Promise<void>;

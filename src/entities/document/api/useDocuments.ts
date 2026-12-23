@@ -14,7 +14,6 @@ import { deleteSnapshotsForDocuments } from "@entities/snapshot";
 import { recordWriting } from "@entities/writing-log";
 import type { TextMeasure } from "@shared/lib";
 import type { DocumentNode, DocType } from "../model/types";
-import type { DocumentKind } from "../lib/templates";
 import {
   collectSubtreeIds,
   selectActiveDocuments,
@@ -82,10 +81,6 @@ export function useDocuments(projectId: string) {
       title: string;
       type?: DocType;
       parentId?: string | null;
-      /** 템플릿 본문(인물·설정 카드). 없으면 빈 문단. */
-      content?: unknown;
-      /** 문서 종류 — 회차(기본)는 저장하지 않는다(옛 레코드와 같은 모양 유지). */
-      kind?: DocumentKind;
     }) {
       const title = input.title.trim();
       if (!title) return null; // 공백 제목 방어
@@ -108,8 +103,7 @@ export function useDocuments(projectId: string) {
         type,
         title,
         order,
-        content: type === "DOC" ? (input.content ?? EMPTY_DOC) : null,
-        ...(type === "DOC" && input.kind && input.kind !== "episode" ? { kind: input.kind } : {}),
+        content: type === "DOC" ? EMPTY_DOC : null,
         synopsis: null,
         wordCount: 0,
         charCount: 0,
