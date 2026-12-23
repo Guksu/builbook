@@ -1,12 +1,11 @@
 "use client";
 
-// 작업실 우측 패널 모음(인스펙터·설정 점검·집필 현황·검색·영감).
+// 작업실 우측 패널 모음(인스펙터·집필 현황·검색·영감).
 // 모두 집중 모드에서는 숨고, 열림 여부는 헤더 칩과 같은 상태(openPanels)를 본다.
 
 import { Inspector } from "@widgets/inspector";
 import { SnapshotPanel } from "@widgets/snapshot-panel";
 import { StatsPanel } from "@widgets/stats-panel";
-import { ConsistencyPanel } from "@widgets/consistency-panel";
 import { IdeaPanel } from "@widgets/idea-panel";
 import { SearchPanel } from "@features/search-document";
 import type { DocumentNode } from "@entities/document";
@@ -129,17 +128,6 @@ export function WorkspaceSidePanels({
               )}
             </div>
           )}
-        </aside>
-      )}
-
-      {/* 우: 설정 점검 — 고유명사 사전·표기 흔들림·문장 리듬 */}
-      {openPanels.check && !focusMode && (
-        <aside className={cn(SIDE_PANEL, "w-[320px]")}>
-          <ConsistencyPanel
-            projectId={projectId}
-            documents={documents}
-            selectedDoc={selected}
-          />
         </aside>
       )}
 

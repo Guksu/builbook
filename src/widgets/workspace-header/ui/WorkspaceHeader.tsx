@@ -10,7 +10,6 @@ export type WorkspaceViewMode = "editor" | "corkboard";
 /** 오른쪽 레일 패널 식별자 — 열림 표시등·토글이 공유하는 단일 키. */
 export type WorkspacePanelKey =
   | "stats"
-  | "check"
   | "search"
   | "ideas"
   | "inspector";
@@ -20,7 +19,6 @@ export type WorkspacePanelKey =
 // 테마 전환은 작품 목록(대시보드)에만 둔다 — 한 번 정하면 잘 바꾸지 않는 설정이다(2026-10).
 const PANEL_MENU: { key: WorkspacePanelKey; label: string }[] = [
   { key: "stats", label: "현황" },
-  { key: "check", label: "점검" },
   { key: "search", label: "검색" },
   { key: "ideas", label: "영감" },
 ];

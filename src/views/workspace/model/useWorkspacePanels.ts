@@ -12,10 +12,9 @@ import { usePersistedState } from "@shared/ui";
 
 export type { WorkspaceViewMode };
 
-/** 패널 순서 = 단축키 번호(Ctrl/⌘+Shift+1~5)와 헤더 메뉴 순서. */
+/** 패널 순서 = 단축키 번호(Ctrl/⌘+Shift+1~4)와 헤더 메뉴 순서. */
 export const PANEL_KEYS: readonly WorkspacePanelKey[] = [
   "stats",
-  "check",
   "search",
   "ideas",
   "inspector",

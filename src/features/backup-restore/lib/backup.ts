@@ -8,7 +8,6 @@ import type { DocumentNode } from "@entities/document";
 import type { Snapshot } from "@entities/snapshot";
 import type { Note } from "@entities/note";
 import type { WritingLog } from "@entities/writing-log";
-import type { Term } from "@entities/term";
 import type { Idea } from "@entities/idea";
 
 export const BACKUP_FORMAT = "builbook-backup";
@@ -34,7 +33,7 @@ export interface BackupData {
   notes: Note[];
   writingLogs: WritingLog[];
   events: LegacyRecord[];
-  terms: Term[];
+  terms: LegacyRecord[];
   /** v1 파일에는 없을 수 있다 — parseBackup이 빈 배열로 채운다. */
   ideas: Idea[];
   relations: LegacyRecord[];
