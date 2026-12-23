@@ -33,7 +33,7 @@ test("검색 결과를 누르면 카드 화면에서도 본문으로 넘어가 �
   await waitSaved(page);
 
   await page.getByRole("button", { name: "카드", exact: true }).click();
-  await page.keyboard.press("Control+Shift+Digit4"); // 검색
+  await page.keyboard.press("ControlOrMeta+Shift+Digit4"); // 검색
   const panel = page.getByRole("region", { name: "작품 검색" });
   await panel.getByLabel("문서 검색").fill("강서준");
   await panel.getByRole("list", { name: "검색 결과" }).getByRole("button", { name: /2화/ }).click();
@@ -51,7 +51,7 @@ test("작품 전체 바꾸기: 여러 문서를 한 번에 바꾸고, 바꾸기 
   await newDocWithBody(page, "3화", "KANG과 강서준, 다시 강서준.");
   await waitSaved(page);
 
-  await page.keyboard.press("Control+Shift+Digit4");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit4");
   const panel = page.getByRole("region", { name: "작품 검색" });
   await panel.getByLabel("문서 검색").fill("강서준");
   await panel.getByLabel("작품 전체에서 바꿀 말").fill("강준");
@@ -70,7 +70,7 @@ test("작품 전체 바꾸기: 여러 문서를 한 번에 바꾸고, 바꾸기 
   await expect(editor).not.toContainText("강서준");
 
   // 바꾸기 전 본문이 스냅샷으로 남아 있다
-  await page.keyboard.press("Control+Shift+Digit6"); // 인스펙터
+  await page.keyboard.press("ControlOrMeta+Shift+Digit6"); // 인스펙터
   await page.getByRole("tab", { name: "스냅샷" }).click();
   await expect(page.getByText(/전체 바꾸기 전 자동 저장/)).toBeVisible();
 
@@ -93,7 +93,7 @@ test("방금 친 글이 아직 저장되기 전에 전체 바꾸기를 해도 �
   await page.keyboard.press("End");
   await page.keyboard.type(" 강서준이 돌아섰다.");
 
-  await page.keyboard.press("Control+Shift+Digit4");
+  await page.keyboard.press("ControlOrMeta+Shift+Digit4");
   const panel = page.getByRole("region", { name: "작품 검색" });
   await panel.getByLabel("문서 검색").fill("강서준");
   await panel.getByLabel("작품 전체에서 바꿀 말").fill("강준");

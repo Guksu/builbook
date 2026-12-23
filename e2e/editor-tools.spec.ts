@@ -35,7 +35,7 @@ test("툴바 굵게를 누르면 선택한 본문이 굵어진다", async ({ pag
 
   await editor.click();
   await page.keyboard.type("굵어질 문장");
-  await page.keyboard.press("Control+a");
+  await page.keyboard.press("ControlOrMeta+a");
 
   const bold = page.getByRole("button", { name: "굵게", exact: true });
   await expect(bold).toHaveAttribute("aria-pressed", "false");
@@ -63,7 +63,7 @@ test("찾기·바꾸기 — 일치 수를 세고 모두 바꾸면 본문에 반�
   await page.keyboard.type("테아르가 걸었다. 테아르는 멈췄다.");
 
   // 본문에 커서가 있을 때만 브라우저 기본 찾기를 가로챈다.
-  await page.keyboard.press("Control+f");
+  await page.keyboard.press("ControlOrMeta+f");
   const bar = page.getByRole("search", { name: "찾기 및 바꾸기" });
   await expect(bar).toBeVisible();
 

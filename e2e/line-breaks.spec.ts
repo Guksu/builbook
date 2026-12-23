@@ -29,8 +29,8 @@ async function typeLines(page: Page) {
 test("복사하면 Enter 한 번은 줄바꿈 하나, 빈 줄은 빈 줄 하나로 클립보드에 들어간다", async ({ page }) => {
   await createProjectAndOpen(page);
   await typeLines(page);
-  await page.keyboard.press("Control+a");
-  await page.keyboard.press("Control+c");
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+c");
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toBe("첫 줄.\n둘째 줄.\n\n넷째 줄.");
 });
@@ -39,7 +39,7 @@ test("밖에서 복사한 글을 붙이면 줄 하나가 문단 하나가 되고
   await createProjectAndOpen(page);
   await page.evaluate(() => navigator.clipboard.writeText("가\n나\n\n다"));
   await editor(page).click();
-  await page.keyboard.press("Control+v");
+  await page.keyboard.press("ControlOrMeta+v");
   const paragraphs = editor(page).locator("p");
   await expect(paragraphs).toHaveCount(4);
   await expect(paragraphs.nth(0)).toHaveText("가");
@@ -52,17 +52,17 @@ test("우리 에디터끼리 복사하면 굵게 같은 서식이 남는다", as
   await createProjectAndOpen(page);
   await editor(page).click();
   await page.keyboard.type("굵은 글");
-  await page.keyboard.press("Control+a");
-  await page.keyboard.press("Control+b");
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+b");
   await expect(editor(page).locator("strong")).toHaveText("굵은 글");
-  await page.keyboard.press("Control+c");
+  await page.keyboard.press("ControlOrMeta+c");
 
   // 다른 회차에 붙여넣는다(회차 사이 복사)
   await page.getByRole("button", { name: "새 문서" }).click();
   await page.getByRole("textbox", { name: "이름" }).press("Enter");
   await expect(page.getByRole("heading", { name: "2화" })).toBeVisible();
   await editor(page).click();
-  await page.keyboard.press("Control+v");
+  await page.keyboard.press("ControlOrMeta+v");
   await expect(editor(page).locator("strong")).toHaveText("굵은 글");
 });
 
