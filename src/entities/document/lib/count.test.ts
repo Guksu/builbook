@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { measureDocument, docCount, sumDocCounts } from "./count";
+import { COUNT_RULE, countFields, measureDocument, docCount, sumDocCounts } from "./count";
 import type { DocumentNode } from "../model/types";
 
 const text = (t: string) => ({
@@ -29,6 +29,15 @@ describe("measureDocument", () => {
   it("옛 레코드(글자 수 없음)는 본문에서 다시 센다", () => {
     const m = measureDocument(node({ wordCount: 99, content: text("가 나 다") }));
     expect(m).toEqual({ words: 3, chars: 5, charsNoSpace: 3 });
+  });
+  it("옛 규칙으로 센 수치(규칙 번호 없음)는 쓰지 않고 본문에서 다시 센다", () => {
+    const old = node({ wordCount: 2, charCount: 99, charCountNoSpace: 3, content: text("가 나 다") });
+    expect(measureDocument(old)).toEqual({ words: 3, chars: 5, charsNoSpace: 3 });
+  });
+  it("지금 규칙으로 센 수치는 본문을 다시 세지 않고 쓴다", () => {
+    const fields = countFields({ words: 7, chars: 70, charsNoSpace: 60 });
+    expect(fields.countRule).toBe(COUNT_RULE);
+    expect(measureDocument(node({ ...fields, content: text("가") }))).toEqual({ words: 7, chars: 70, charsNoSpace: 60 });
   });
   it("본문도 없으면 단어 수만 살리고 나머지는 0", () => {
     expect(measureDocument(node({ wordCount: 4 }))).toEqual({ words: 4, chars: 0, charsNoSpace: 0 });

@@ -3,7 +3,7 @@
 // 그 차이 때문에 "쓸 때는 괜찮았는데 읽으면 답답한" 문단이 드러난다.
 // 줄은 연재처에 붙였을 때와 같게 그린다(2026-12): 빈 줄을 지우지 않고, 문단 사이를 따로 벌리지 않는다.
 
-import { countChars, countCharsWithSpaces, extractPlainText, toPlainLines } from "@shared/lib";
+import { countChars, extractPlainText, measureContent, toPlainLines } from "@shared/lib";
 
 /** 한국어 평균 읽기 속도(자/분, 공백 제외). 연재 회차 예상 읽기 시간 계산용. */
 export const READING_CHARS_PER_MINUTE = 600;
@@ -54,7 +54,7 @@ export function readerStats(content: unknown): ReaderStats {
   return {
     paragraphs: paragraphs.length,
     chars,
-    charsWithSpaces: countCharsWithSpaces(text),
+    charsWithSpaces: measureContent(content).chars,
     minutes: chars ? Math.max(1, Math.round(chars / READING_CHARS_PER_MINUTE)) : 0,
     dialogueRatio: paragraphs.length
       ? Math.round((dialogue / paragraphs.length) * 100)

@@ -8,7 +8,7 @@ import { useAutosave, SaveStatusBadge, readBackup, clearBackup } from "@features
 import { useFocusSettings, focusStyle, FocusSettingsPanel } from "@features/focus-settings";
 import { useToast, cn } from "@shared/ui";
 // 분량 규칙 단일 출처(경계면 규약) — 새로 세지 않고 순수 함수를 재사용.
-import { measureText, pickCount, formatCount, ZERO_MEASURE, type TextMeasure } from "@shared/lib";
+import { measureContent, pickCount, formatCount, ZERO_MEASURE, type TextMeasure } from "@shared/lib";
 import { useCountUnit } from "@features/count-unit";
 import { FindHighlight, FindReplaceBar } from "@features/find-replace";
 import { PlatformClipboard } from "@features/platform-clipboard";
@@ -88,10 +88,11 @@ export function Editor({
       },
     },
     onUpdate({ editor }) {
-      const m = measureText(editor.getText());
+      const json = editor.getJSON();
+      const m = measureContent(json);
       setMeasure(m);
       onMeasureChange?.(m);
-      schedule(editor.getJSON(), m);
+      schedule(json, m);
     },
   });
 
@@ -121,7 +122,7 @@ export function Editor({
       editor.commands.setContent(initialContent);
     }
     if (editor) {
-      const m = measureText(editor.getText());
+      const m = measureContent(editor.getJSON());
       setMeasure(m);
       onMeasureChange?.(m);
     }
@@ -137,10 +138,11 @@ export function Editor({
     clearBackup(documentId);
     if (JSON.stringify(backup.content) === JSON.stringify(initialContent)) return; // 이미 저장된 상태
     editor.commands.setContent(backup.content as JSONContent);
-    const m = measureText(editor.getText());
+    const json = editor.getJSON();
+    const m = measureContent(json);
     setMeasure(m);
     onMeasureChange?.(m);
-    schedule(editor.getJSON(), m);
+    schedule(json, m);
     toast("닫기 전에 저장되지 않았던 내용을 되살렸어요.", "success");
     // documentId·editor가 바뀔 때만(백업은 문서마다 한 번).
     // eslint-disable-next-line react-hooks/exhaustive-deps

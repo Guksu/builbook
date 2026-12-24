@@ -12,14 +12,14 @@ import {
 } from "@shared/db";
 import { deleteSnapshotsForDocuments } from "@entities/snapshot";
 import { recordWriting } from "@entities/writing-log";
-import type { TextMeasure } from "@shared/lib";
+import { ZERO_MEASURE, type TextMeasure } from "@shared/lib";
 import type { DocumentNode, DocType } from "../model/types";
 import {
   collectSubtreeIds,
   selectActiveDocuments,
   selectTrashedDocuments,
 } from "../lib/tree";
-import { measureDocument } from "../lib/count";
+import { countFields, measureDocument } from "../lib/count";
 
 // 문서 목록 SWR 키 — 자동저장 등 외부에서 캐시 무효화할 때 동일 키 사용.
 export const documentsKey = (projectId: string) => `documents:${projectId}`;
@@ -47,9 +47,7 @@ export async function saveDocumentContent(
   await dbPut(STORES.documents, {
     ...doc,
     content,
-    wordCount: measure.words,
-    charCount: measure.chars,
-    charCountNoSpace: measure.charsNoSpace,
+    ...countFields(measure),
     updatedAt: now(),
   });
   if (options.recordWriting === false) return;
@@ -105,9 +103,7 @@ export function useDocuments(projectId: string) {
         order,
         content: type === "DOC" ? EMPTY_DOC : null,
         synopsis: null,
-        wordCount: 0,
-        charCount: 0,
-        charCountNoSpace: 0,
+        ...countFields(ZERO_MEASURE),
         createdAt: ts,
         updatedAt: ts,
       };

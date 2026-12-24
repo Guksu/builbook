@@ -7,6 +7,7 @@ export {
   countChars,
   countCharsWithSpaces,
   measureText,
+  measureContent,
   pickCount,
   formatCount,
   unitSuffix,

@@ -36,7 +36,7 @@ export function extractPlainText(content: unknown): string {
 // ── 연재처 줄 규칙 평문 ────────────────────────────────────────────────────
 // 붙여넣기(클립보드)·TXT 내보내기용. 노벨피아·문피아·네이버 시리즈 입력창처럼
 // "Enter 한 번 = 다음 줄"이 되도록 문단 하나를 한 줄로, 빈 문단(Enter 두 번)은 빈 줄 하나로 둔다.
-// extractPlainText와 다르다 — 그쪽은 분량·검색용이라 빈 줄을 접는다(바꾸면 글자 수가 달라진다).
+// extractPlainText와 다르다 — 그쪽은 검색·미리보기용이라 빈 줄을 접고 앞뒤를 자른다.
 // 에디터 기본 복사는 문단 사이를 "\n\n"으로 이어(prosemirror-view serializeForClipboard),
 // 연재처에 붙이면 한 줄 바꿈이 빈 줄 낀 두 줄이 됐다(2026-10 사용자 확인).
 
@@ -89,9 +89,12 @@ export function countChars(text: string): number {
   return text.replace(/\s/g, "").length;
 }
 
-// 공백 포함 글자 수 — 연재 플랫폼이 회차 분량을 세는 기준(예: 5,500자).
+// 공백 포함 글자 수 — 문피아 글쓰기 창과 같은 기준(예: 5,500자).
+// 띄어쓰기는 이어진 것까지 모두 세고, 줄바꿈과 빈 줄은 세지 않는다.
+// 2026-12-24 작가가 문피아 글쓰기 창에 시험 글을 붙여 확인한 값이다(글자 73 + 띄어쓰기 28 = 101자,
+// 줄바꿈 8개는 빠짐).
 export function countCharsWithSpaces(text: string): number {
-  return text.replace(/\r\n/g, "\n").length;
+  return text.replace(/[\r\n]/g, "").length;
 }
 
 // ── 분량 단위 ──────────────────────────────────────────────────────────────
@@ -122,6 +125,12 @@ export function measureText(text: string): TextMeasure {
     chars: countCharsWithSpaces(text),
     charsNoSpace: countChars(text),
   };
+}
+
+// 본문(ProseMirror JSON) → 분량. 에디터·저장·분량표·스냅샷이 모두 이 함수로 세어야 같은 글이
+// 어디서나 같은 숫자로 보인다. 앞뒤 띄어쓰기도 세도록 자르지 않는 toPlainLines를 쓴다.
+export function measureContent(content: unknown): TextMeasure {
+  return measureText(toPlainLines(content));
 }
 
 export function isCountUnit(value: unknown): value is CountUnit {
