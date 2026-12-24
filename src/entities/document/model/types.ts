@@ -17,6 +17,9 @@ export interface DocumentNode {
   // 선택 필드 — 읽을 때 measureDocument가 본문에서 다시 센다.
   charCount?: number;
   charCountNoSpace?: number;
+  // 위 수치를 센 규칙의 번호(lib/count의 COUNT_RULE). 지금 번호와 다르거나 없으면 옛 규칙으로
+  // 센 값이라 읽을 때 본문에서 다시 센다(옛 백업을 복원해도 맞는다).
+  countRule?: number;
   // 문서 종류(선택): 회차(원고) / 인물 카드 / 설정 카드. 없으면 회차 — 회차 분량표·내보내기는 원고만 본다.
   kind?: DocumentKind;
   // 문서 단위 목표 단어 수(선택). 미설정 시 undefined — 기존 레코드 호환.

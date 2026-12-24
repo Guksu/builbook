@@ -5,9 +5,9 @@
 // 원래 노트는 지우지 않는다(백업에도 그대로 남는다) — 옮긴 작품에는 notesMigrated 표시만 남긴다.
 
 import { STORES, dbGet, dbGetAllByProject, dbBulkPut, dbPut } from "@shared/db";
-import { extractPlainText, measureText } from "@shared/lib";
+import { measureContent } from "@shared/lib";
 import type { Note } from "@entities/note";
-import type { DocumentNode } from "@entities/document";
+import { countFields, type DocumentNode } from "@entities/document";
 import type { Project } from "@entities/project";
 import {
   RESEARCH_FOLDER_TITLE,
@@ -57,7 +57,6 @@ export async function migrateNotesToCards(projectId: string): Promise<number> {
     const id = cardIdForNote(note.id);
     if (existing.has(id)) continue;
     const content = noteToCardContent(note);
-    const m = measureText(extractPlainText(content));
     out.push({
       id,
       projectId,
@@ -68,9 +67,7 @@ export async function migrateNotesToCards(projectId: string): Promise<number> {
       order: order++,
       content,
       synopsis: null,
-      wordCount: m.words,
-      charCount: m.chars,
-      charCountNoSpace: m.charsNoSpace,
+      ...countFields(measureContent(content)),
       createdAt: note.createdAt,
       updatedAt: ts,
     });

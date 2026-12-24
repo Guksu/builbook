@@ -2,7 +2,7 @@
 
 import { mutate } from "swr";
 import { STORES, dbGet } from "@shared/db";
-import { extractPlainText, measureText } from "@shared/lib";
+import { measureContent } from "@shared/lib";
 import { saveDocumentContent, type DocumentNode } from "@entities/document";
 import { createSnapshotRecord, snapshotsKey } from "@entities/snapshot";
 import { replaceInContent } from "../lib/replaceAcross";
@@ -37,7 +37,7 @@ export async function replaceAcrossProject(
       wordCount: doc.wordCount,
       note: `전체 바꾸기 전 자동 저장 ('${query}' → '${replacement}')`,
     });
-    await saveDocumentContent(doc.id, r.content, measureText(extractPlainText(r.content)), {
+    await saveDocumentContent(doc.id, r.content, measureContent(r.content), {
       recordWriting: false,
     });
     void mutate(snapshotsKey(doc.id));

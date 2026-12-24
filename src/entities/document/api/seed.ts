@@ -1,4 +1,6 @@
 import { STORES, dbGetAllByProject, dbPut } from "@shared/db";
+import { ZERO_MEASURE } from "@shared/lib";
+import { countFields } from "../lib/count";
 import type { DocumentNode } from "../model/types";
 
 const EMPTY_DOC = { type: "doc", content: [{ type: "paragraph" }] };
@@ -20,9 +22,7 @@ export async function seedFirstEpisode(projectId: string): Promise<DocumentNode 
     order: 0,
     content: EMPTY_DOC,
     synopsis: null,
-    wordCount: 0,
-    charCount: 0,
-    charCountNoSpace: 0,
+    ...countFields(ZERO_MEASURE),
     createdAt: ts,
     updatedAt: ts,
   };

@@ -5,8 +5,7 @@
 import type { DocumentNode } from "@entities/document";
 import { flattenTree, isManuscript, selectActiveDocuments } from "@entities/document";
 import {
-  extractPlainText,
-  measureText,
+  measureContent,
   pickCount,
   type CountUnit,
 } from "@shared/lib";
@@ -90,7 +89,7 @@ export function buildEpisodeStats(
   const out: EpisodeStat[] = [];
   for (const { node } of flat) {
     if (node.type !== "DOC" || !isManuscript(node)) continue; // 인물·설정 카드는 회차가 아니다
-    const measure = measureText(extractPlainText(node.content));
+    const measure = measureContent(node.content);
     // 표의 분량은 사용자 설정 단위를 따른다(목표도 같은 단위로 해석).
     const chars = pickCount(measure, unit);
     out.push({

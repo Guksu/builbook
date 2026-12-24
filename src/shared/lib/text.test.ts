@@ -6,6 +6,7 @@ import {
   countWords,
   countChars,
   countCharsWithSpaces,
+  measureContent,
 } from "./text";
 
 // ProseMirror 문서 픽스처 헬퍼
@@ -106,11 +107,35 @@ describe("countCharsWithSpaces", () => {
   it("공백을 포함해 센다(연재 플랫폼 기준)", () => {
     expect(countCharsWithSpaces("가 나 다")).toBe(5);
   });
-  it("CRLF는 개행 1자로 센다(OS 차이로 분량이 달라지지 않게)", () => {
-    expect(countCharsWithSpaces("가\r\n나")).toBe(3);
+  it("줄바꿈과 빈 줄은 세지 않는다(CRLF 포함, 문피아와 같음)", () => {
+    expect(countCharsWithSpaces("가\n나")).toBe(2);
+    expect(countCharsWithSpaces("가\r\n\r\n나")).toBe(2);
+  });
+  it("이어진 띄어쓰기도 하나씩 센다", () => {
+    expect(countCharsWithSpaces("가  나")).toBe(4);
   });
   it("빈 문자열은 0", () => {
     expect(countCharsWithSpaces("")).toBe(0);
+  });
+});
+
+describe("measureContent", () => {
+  // 작가가 문피아 글쓰기 창에 붙여 101자로 나온 것을 확인한 글(2026-12-24).
+  const MUNPIA_SAMPLE = [
+    "비가 그친 골목 끝에 낡은 간판 하나가 희미하게 켜져 있었다.",
+    "", "", "",
+    "나는 젖은 우산을 접고  천천히 그 문 앞으로 다가가 섰다.",
+    "", "", "",
+    "안에서 누군가 내 이름을 아주 작은 소리로 두 번이나 불렀다.",
+  ];
+  it("문피아 글쓰기 창과 같은 글자 수를 낸다", () => {
+    expect(measureContent(doc(...MUNPIA_SAMPLE.map(para)))).toEqual({ words: 30, chars: 101, charsNoSpace: 73 });
+  });
+  it("글 앞뒤의 띄어쓰기도 센다", () => {
+    expect(measureContent(doc(para(" 가 "))).chars).toBe(3);
+  });
+  it("본문이 없으면 0", () => {
+    expect(measureContent(null)).toEqual({ words: 0, chars: 0, charsNoSpace: 0 });
   });
 });
 

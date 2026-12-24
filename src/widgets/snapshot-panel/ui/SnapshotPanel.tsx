@@ -9,7 +9,7 @@ import {
 } from "@entities/snapshot";
 import { saveDocumentContent, type DocumentNode } from "@entities/document";
 import { buildPreview, formatSignedDiff } from "@features/snapshot-document";
-import { extractPlainText, countChars, formatCount, measureText, pickCount } from "@shared/lib";
+import { extractPlainText, countChars, formatCount, measureContent, pickCount } from "@shared/lib";
 import { useCountUnit } from "@features/count-unit";
 
 interface SnapshotPanelProps {
@@ -86,7 +86,7 @@ export function SnapshotPanel({ doc, onRestored }: SnapshotPanelProps) {
         note: "복원 전 자동 저장",
       });
       // 문서 content를 스냅샷으로 교체(제목은 유지).
-      await saveDocumentContent(doc.id, fresh.content, measureText(extractPlainText(fresh.content)));
+      await saveDocumentContent(doc.id, fresh.content, measureContent(fresh.content));
       await mutate();
       await onRestored();
       toast("스냅샷으로 복원했어요.", "success");
@@ -148,7 +148,7 @@ export function SnapshotPanel({ doc, onRestored }: SnapshotPanelProps) {
                   <span className="text-caption text-fg-weak">{snap.note}</span>
                 )}
                 <span className="text-caption tabular-nums text-fg-weak">
-                  {formatCount(pickCount(measureText(extractPlainText(snap.content)), unit), unit)}
+                  {formatCount(pickCount(measureContent(snap.content), unit), unit)}
                 </span>
               </button>
 

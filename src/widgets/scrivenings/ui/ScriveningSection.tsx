@@ -9,7 +9,7 @@ import { PlatformClipboard } from "@features/platform-clipboard";
 import { useAutosave, SaveStatusBadge } from "@features/autosave-document";
 import { useCountUnit } from "@features/count-unit";
 import { measureDocument, type DocumentNode } from "@entities/document";
-import { measureText, formatCount, pickCount, type TextMeasure } from "@shared/lib";
+import { measureContent, formatCount, pickCount, type TextMeasure } from "@shared/lib";
 
 const EMPTY_DOC: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
 
@@ -49,9 +49,10 @@ export function ScriveningSection({ doc, projectId, onOpen }: ScriveningSectionP
       },
     },
     onUpdate({ editor }) {
-      const m = measureText(editor.getText());
+      const json = editor.getJSON();
+      const m = measureContent(json);
       setMeasure(m);
-      schedule(editor.getJSON(), m);
+      schedule(json, m);
     },
   });
 

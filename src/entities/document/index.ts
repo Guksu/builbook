@@ -9,7 +9,7 @@ export {
   type FlatNode,
 } from "./lib/tree";
 export { collectDescendantDocs } from "./lib/descendants";
-export { measureDocument, docCount, sumDocCounts } from "./lib/count";
+export { measureDocument, countFields, docCount, sumDocCounts } from "./lib/count";
 export {
   DOC_STATUS_ORDER,
   docStatusLabel,
